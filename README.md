@@ -28,4 +28,8 @@ npm run build
 构建产物为 `index.html`（单文件，可直接部署到任意静态站点）。
 
 ## 部署
-打包产物发布在 GitHub Pages 仓库 `1010n111/1010n111.github.io` 的 `daojiao-3d/` 目录。
+- 源码仓库：<https://github.com/1010n111/daojiao-3d>
+- 线上地址：<https://1010n111.github.io/daojiao-3d/>（跳转到 <https://119291.xyz/daojiao-3d/>）
+- 页面文件：GitHub Pages 仓库 `1010n111/1010n111.github.io` 的 `daojiao-3d/index.html`
+- Hexo 源仓库 `1010n111/blog` 已配置 `deploy.extend_dirs: [daojiao-3d]`，并在仓库根目录保存了同一份 `daojiao-3d/index.html`；博客重建（`hexo deploy`）时页面会随 `extend_dirs` 一起发布，不会被清掉
+- 更新页面后：`npm run build`，把生成的 `index.html` 同步到 `blog` 仓库根的 `daojiao-3d/index.html`，再触发 Hexo 重建即可
