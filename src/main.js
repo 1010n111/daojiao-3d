@@ -1,0 +1,2768 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+/* ============================================================
+   数据
+   ============================================================ */
+const LAYERS = [
+  {
+    code: '第一层',
+    name: '大罗天',
+    title: '大罗天 · 无上本源之天',
+    subtitle: '三十六天之首 · 无境无象',
+    accent: '#f0d18a',
+    blurb: '三十六天之首，无境无象；三清圣境居于此。',
+    desc: '大罗天为三十六天之首，无境无象。大罗境内有三清圣境，三清居此，不属三界，不掌俗务。',
+    sections: [
+      {
+        title: '三清圣境',
+        note: '大罗境内三境，三清居此，不属三界，不掌俗务',
+        items: [
+          { name: '清微天 · 玉清境', desc: '元始天尊 · 主先天道本、开天布道' },
+          { name: '禹余天 · 上清境', desc: '灵宝天尊 · 主传经授箓、度化仙真' },
+          { name: '大赤天 · 太清境', desc: '道德天尊（太上老君） · 主丹道、造化、化形' }
+        ]
+      }
+    ],
+    labelPos: [13.0, 60.34, 0],
+    ring: { y: -1.8, r: 9.2 }
+  },
+  {
+    code: '第二层',
+    name: '四梵天',
+    title: '四梵天 · 四种民天',
+    subtitle: '出离三界 · 不退转仙圣居所',
+    accent: '#b9a7f0',
+    blurb: '四种民天，出离三界，为不退转仙圣居所。',
+    desc: '四梵天又称四种民天。修至此处，跳出轮回，不受生灭，为高阶仙圣居所。',
+    sections: [
+      {
+        title: '四种民天',
+        note: '出离三界 · 不退转仙圣居所',
+        chips: ['常融天', '玉隆天', '梵度天', '贾奕天']
+      }
+    ],
+    labelPos: [15.6, 45.28, 0],
+    ring: { y: -1.6, r: 10.4 }
+  },
+  {
+    code: '第三层',
+    name: '三界二十八天',
+    title: '三界二十八天',
+    subtitle: '欲界 · 色界 · 无色界，凡圣混居，有轮回',
+    accent: '#7cc4e8',
+    blurb: '无色界四天、色界十八天、欲界六天，凡圣混居。',
+    desc: '三界二十八天由无色界四天、色界十八天、欲界六天组成。凡圣混居，仍在轮回之中。',
+    sections: [
+      {
+        title: '无色界四天',
+        note: '无形无质，纯是神识，无身形色相',
+        chips: ['皓庭霄度天', '渊通元洞天', '翰宠妙成天', '秀乐禁上天']
+      },
+      {
+        title: '色界十八天',
+        note: '有色身，无男女情欲，仍有形体光明',
+        chips: [
+          '虚无越衡天', '太极蒙翳天', '赤明和阳天', '玄明恭华天', '耀明宗飘天', '竺落皇笳天',
+          '虚明堂曜天', '观明端靖天', '玄恭庆甲天', '太焕极瑶天', '元载孔升天', '太安皇崖天',
+          '显定极风天', '始黄孝芒天', '太黄翁重天', '无思江由天', '上揲阮乐天', '无极昙誓天'
+        ]
+      },
+      {
+        title: '欲界六天',
+        note: '有男女、饮食情欲，神仙天人，仍在轮回范畴',
+        chips: ['太皇黄曾天', '太明玉完天', '清明何童天', '玄胎平育天', '元明文举天', '七曜摩夷天']
+      }
+    ],
+    labelPos: [21.32, 28.64, 0],
+    ring: { y: -1.1, r: 13.0 }
+  },
+  {
+    code: '第四层',
+    name: '凌霄天庭',
+    title: '凌霄天庭 · 玉皇皇城',
+    subtitle: '三界行政中枢，位于欲界之下、诸天之间',
+    accent: '#f0a878',
+    blurb: '四门、朝堂、内宫、诸司与近郊仙宫，三界行政中枢。',
+    desc: '凌霄天庭为三界行政中枢，位于欲界之下、诸天之间。外围四门、外朝朝堂、内宫仙苑、中央诸司与近郊仙宫各司其职。',
+    sections: [
+      {
+        title: '外围四门 · 天关要塞',
+        items: [
+          { name: '南天门', desc: '主正门，四大天王镇守，仙神朝贡、出入主通道' },
+          { name: '东天门', desc: '东华帝君辖，东仙往来之门' },
+          { name: '西天门', desc: '西昆仑通路，王母瑶池方向' },
+          { name: '北天门', desc: '真武大帝镇守，镇北幽阴之气' }
+        ]
+      },
+      {
+        title: '外朝朝堂区域',
+        items: [
+          { name: '凌霄宝殿', desc: '玉帝大朝，百官排班，决断三界大事' },
+          { name: '通明殿', desc: '玉帝日常理事、近臣奏对，次于凌霄' },
+          { name: '灵官殿', desc: '王灵官为首，天庭纠察、门禁巡察、弹劾仙官' },
+          { name: '朝廊、值房、奏事阁', desc: '各路仙官等候传旨、递交文牒' },
+          { name: '点将台、校仙场', desc: '天兵操练、点兵出征' }
+        ]
+      },
+      {
+        title: '内宫仙苑',
+        items: [
+          { name: '披香殿', desc: '御宴、小宴、内廷议事' },
+          { name: '瑶池仙阙', desc: '西王母居所，蟠桃盛会之地，女仙总领' },
+          { name: '七仙阁', desc: '七仙女居所' },
+          { name: '御园蟠桃园', desc: '分前、中、后三园，不同成熟周期蟠桃' },
+          { name: '灵沼、琼林、瑶台、流霞池' }
+        ]
+      },
+      {
+        title: '中央诸司府衙',
+        items: [
+          { name: '雷部', desc: '九天应元雷声普化天尊，雷公、电母、雷将、五雷判官，主司雷雨、赏善罚恶、诛邪' },
+          { name: '斗部', desc: '斗姆元君为母，北斗星君（主寿禄、生死）、南斗星君（主生籍）、二十八宿、诸曜星君' },
+          { name: '水部、火部、风部、雨部', desc: '各司行云布雨、水火调候' },
+          { name: '三官署', desc: '天官、地官、水官，考校三界善恶罪福' },
+          { name: '天曹功过司、司命府', desc: '记录世人、仙官功过，定福祸寿夭' },
+          { name: '禄籍司、财库司、寿星府、月老殿' },
+          { name: '文书台、传旨阁', desc: '太白金星所辖，宣诏、出使、外交' }
+        ]
+      },
+      {
+        title: '近郊独立仙宫',
+        items: [
+          { name: '斗牛宫', desc: '二十八宿常驻宫阙' },
+          { name: '广寒月宫', desc: '太阴星君、嫦娥' },
+          { name: '太阳宫', desc: '太阳星君' },
+          { name: '其他星府、仙府、真人别馆' }
+        ]
+      }
+    ],
+    labelPos: [0, 19.0, 0],
+    ring: { y: -1.9, r: 33.0 }
+  },
+  {
+    code: '第五层',
+    name: '三界属地',
+    title: '诸天外围 · 三界下辖属地',
+    subtitle: '诸天星辰 · 山川四海 · 幽冥地界 · 凡界基层',
+    accent: '#86d2b4',
+    blurb: '星辰、山川、幽冥与凡界基层，拱卫三界。',
+    desc: '三界诸天外围与下辖属地，涵盖星斗、山川、幽冥与凡界基层神祇。',
+    sections: [
+      { title: '诸天星辰', note: '五星、群星、诸天小星官' },
+      { title: '山川四海', note: '四海龙王、五岳大帝、山神、河伯、湖神' },
+      { title: '幽冥地界', note: '东岳大帝、十殿阎罗、判官、阴兵' },
+      { title: '凡界基层', note: '城隍、土地、灶君、各路地方小神' }
+    ],
+    labelPos: [21.06, -17.94, 0],
+    ring: { y: -5.2, r: 14.2 }
+  }
+];
+
+const VIEWS = {
+  overview: { target: [0, 21.5, 0], pos: [43.9, 39.0, 131.8] },
+  0: { target: [0, 60.86, 0], pos: [18.2, 68.14, 22.75] },
+  1: { target: [0, 46.32, 0], pos: [20.8, 55.16, 26.65] },
+  2: { target: [0, 29.42, 0], pos: [22.1, 43.2, 31.2] },
+  3: { target: [0, 8.86, 0], pos: [20, 22, 34], fitRadius: 54.0 },
+  4: { target: [0, -18.46, 0], pos: [20.8, 0.0, 32.5] }
+};
+
+const Y = { l0: 58.0, l1: 44.5, l2: 25.0, l3: 6.0, l4: -19.5 };
+
+/* ============================================================
+   DOM / 状态
+   ============================================================ */
+const dom = {
+  stage: document.getElementById('stage'),
+  canvasWrap: document.getElementById('canvas-wrap'),
+  labelLayer: document.getElementById('label-layer'),
+  nav: document.getElementById('layerNav'),
+  panel: document.getElementById('panel'),
+  panelEyebrow: document.getElementById('panelEyebrow'),
+  panelTitle: document.getElementById('panelTitle'),
+  panelSubtitle: document.getElementById('panelSubtitle'),
+  panelBody: document.getElementById('panelBody'),
+  tooltip: document.getElementById('tooltip'),
+  btnPanUp: document.getElementById('btnPanUp'),
+  btnPanDown: document.getElementById('btnPanDown'),
+  btnZoomIn: document.getElementById('btnZoomIn'),
+  btnZoomOut: document.getElementById('btnZoomOut'),
+  loader: document.getElementById('loader'),
+  btnOverview: document.getElementById('btnOverview'),
+  btnRotate: document.getElementById('btnRotate')
+};
+
+let scene, camera, renderer, controls, labelRenderer;
+let softTex;
+let cloudTex;
+let roofTex, windowTex, doorTex, petalTex;
+let M = {};
+const basicMats = new Map();
+const doorMatCache = new Map();
+const plaqueMatCache = new Map();
+let layerGroups = [];
+let ringRefs = [];
+let labelEls = [];
+let selectedLayer = null;
+let autoRotateOn = false;
+let camTween = null;
+let elapsed = 0;
+let lastFrame = 0;
+let cloudDrifts = [];
+let spinners = [];
+let floaters = [];
+let motesState = null;
+let petalState = null;
+let craneState = null;
+let starBrightMat = null;
+let pointerDownInfo = null;
+let hoverRaf = 0;
+let lastMove = null;
+let initialized = false;
+
+/* ============================================================
+   贴图 / 材质 / 基础几何
+   ============================================================ */
+function basicMat(color) {
+  if (!basicMats.has(color)) basicMats.set(color, new THREE.MeshBasicMaterial({ color }));
+  return basicMats.get(color);
+}
+
+function makeSoftTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,255,255,.95)');
+  g.addColorStop(.28, 'rgba(255,255,255,.55)');
+  g.addColorStop(.6, 'rgba(255,255,255,.14)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeCloudTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  const blobs = [
+    [80, 70, 50, .8], [130, 55, 60, .9], [180, 75, 45, .7],
+    [55, 85, 35, .55], [210, 90, 30, .5], [120, 85, 50, .65],
+    [160, 95, 38, .5]
+  ];
+  for (const [x, y, r, a] of blobs) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+    g.addColorStop(.55, 'rgba(255,255,255,' + a * .45 + ')');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makePlaqueTexture(text, w = 480, h = 126) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(24,16,10,.94)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#d9b35f';
+  ctx.lineWidth = Math.max(3, h * .06);
+  ctx.strokeRect(5, 5, w - 10, h - 10);
+  ctx.strokeStyle = 'rgba(255,230,170,.35)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(11, 11, w - 22, h - 22);
+  ctx.fillStyle = '#f6e0a0';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${Math.floor(h * .55)}px "Noto Serif SC","Songti SC","STSong",serif`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+  ctx.fillText(text, w / 2 + 3, h / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeRoofTileTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let x = 0; x < 128; x += 16) {
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.fillRect(x, 0, 3, 128);
+    ctx.fillStyle = 'rgba(255,255,255,.2)';
+    ctx.fillRect(x + 3, 0, 2, 128);
+  }
+  for (let y = 0; y < 128; y += 22) {
+    ctx.fillStyle = 'rgba(0,0,0,.2)';
+    ctx.fillRect(0, y, 128, 2.5);
+    ctx.fillStyle = 'rgba(255,255,255,.16)';
+    ctx.fillRect(0, y + 2.5, 128, 1.5);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makePetalTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 64, 64);
+  ctx.save();
+  ctx.translate(32, 32);
+  ctx.rotate(-.55);
+  const g = ctx.createRadialGradient(-5, -8, 2, 0, 0, 28);
+  g.addColorStop(0, 'rgba(255,252,252,1)');
+  g.addColorStop(.45, 'rgba(255,214,228,.95)');
+  g.addColorStop(.85, 'rgba(255,176,205,.55)');
+  g.addColorStop(1, 'rgba(255,160,195,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 10.5, 23, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(0, -17);
+  ctx.quadraticCurveTo(2, 0, 0, 14);
+  ctx.stroke();
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeWindowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 144;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#10182a';
+  ctx.fillRect(0, 0, 96, 144);
+  const g = ctx.createLinearGradient(0, 0, 0, 144);
+  g.addColorStop(0, 'rgba(255,196,110,.28)');
+  g.addColorStop(1, 'rgba(255,196,110,.04)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 96, 144);
+  ctx.strokeStyle = '#d2a654';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, 88, 136);
+  ctx.strokeStyle = 'rgba(232,196,122,.85)';
+  ctx.lineWidth = 2.2;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i * 24, 4);
+    ctx.lineTo(i * 24, 140);
+    ctx.stroke();
+  }
+  for (let j = 1; j < 6; j++) {
+    ctx.beginPath();
+    ctx.moveTo(4, j * 24);
+    ctx.lineTo(92, j * 24);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(232,196,122,.32)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 4; i++) {
+    for (let j = 0; j < 6; j++) {
+      ctx.beginPath();
+      ctx.moveTo(i * 24 + 4, j * 24 + 4);
+      ctx.lineTo(i * 24 + 20, j * 24 + 20);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeDoorTexture() {
+  const c = document.createElement('canvas');
+  c.width = 96;
+  c.height = 144;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2a150f';
+  ctx.fillRect(0, 0, 96, 144);
+  const g = ctx.createLinearGradient(0, 0, 0, 144);
+  g.addColorStop(0, 'rgba(255,170,80,.3)');
+  g.addColorStop(1, 'rgba(255,170,80,.05)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 96, 144);
+  ctx.strokeStyle = '#d2a654';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(3, 3, 90, 138);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(48, 4);
+  ctx.lineTo(48, 140);
+  ctx.stroke();
+  ctx.fillStyle = '#e9c878';
+  for (const x of [18, 34, 62, 78]) {
+    for (let row = 0; row < 5; row++) {
+      const y = 18 + row * 26;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = 'rgba(210,166,84,.55)';
+  ctx.fillRect(5, 58, 86, 3);
+  ctx.fillRect(5, 88, 86, 3);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function doorMaterial(color = 0xffc36b) {
+  const key = color || 0xffffff;
+  if (!doorMatCache.has(key)) {
+    doorMatCache.set(key, new THREE.MeshBasicMaterial({ map: doorTex, color: key }));
+  }
+  return doorMatCache.get(key);
+}
+
+function plaqueMaterial(text) {
+  if (!plaqueMatCache.has(text)) {
+    plaqueMatCache.set(text, new THREE.MeshBasicMaterial({ map: makePlaqueTexture(text), transparent: true }));
+  }
+  return plaqueMatCache.get(text);
+}
+
+function makeMaterials() {
+  const std = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .15, ...opts });
+  const roofOpts = (color, opts = {}) => ({ color, roughness: .36, metalness: .55, map: roofTex, side: THREE.DoubleSide, ...opts });
+  M = {
+    marble: std(0xe9e1cf, { roughness: .62, metalness: .06 }),
+    marbleDim: std(0xb9b1a2, { roughness: .7 }),
+    gold: std(0xd7aa52, { roughness: .3, metalness: .85, emissive: 0x51350a, emissiveIntensity: .5 }),
+    goldBright: std(0xffe6a8, { roughness: .25, metalness: .6, emissive: 0xb2771a, emissiveIntensity: 1.25 }),
+    goldRoof: std(0xc28b32, roofOpts(0xc28b32, { emissive: 0x3b2606, emissiveIntensity: .55 })),
+    jadeRoof: std(0x2b8d82, roofOpts(0x2b8d82, { emissive: 0x0a302c, emissiveIntensity: .65 })),
+    violetRoof: std(0x7e6cc9, roofOpts(0x7e6cc9, { emissive: 0x2a1a62, emissiveIntensity: .8 })),
+    cyanRoof: std(0x58a9c8, roofOpts(0x58a9c8, { emissive: 0x0f3348, emissiveIntensity: .7 })),
+    redRoof: std(0x9f3a2c, roofOpts(0x9f3a2c, { emissive: 0x2e0a06, emissiveIntensity: .55 })),
+    orangeRoof: std(0xd47a2c, roofOpts(0xd47a2c, { emissive: 0x3a1c05, emissiveIntensity: .55 })),
+    pinkRoof: std(0xc77a9a, roofOpts(0xc77a9a, { emissive: 0x3a1828, emissiveIntensity: .5 })),
+    blueRoof: std(0x3f6fae, roofOpts(0x3f6fae, { emissive: 0x0b1c3a, emissiveIntensity: .55 })),
+    tealRoof: std(0x2f7f8e, roofOpts(0x2f7f8e, { emissive: 0x08262e, emissiveIntensity: .55 })),
+    lightRoof: std(0xcfeaff, roofOpts(0xcfeaff, { roughness: .25, metalness: .25, emissive: 0x6bb7e0, emissiveIntensity: .95, transparent: true, opacity: .82 })),
+    redWall: std(0x8f2f27, { roughness: .56, metalness: .06 }),
+    darkRed: std(0x5c1f1a, { roughness: .6, metalness: .06 }),
+    redColumn: std(0xa7382c, { roughness: .42, metalness: .12, emissive: 0x240705, emissiveIntensity: .3 }),
+    darkWall: std(0x1b2030, { roughness: .72, metalness: .08 }),
+    rock: std(0x2b2f3c, { roughness: .95, metalness: .02, flatShading: true }),
+    rockDark: std(0x161922, { roughness: .95, metalness: .02, flatShading: true }),
+    earthTop: std(0x1c352d, { roughness: .9, metalness: .02 }),
+    ghostBody: std(0xbfe5ff, { roughness: .25, metalness: .2, emissive: 0x4c9fd4, emissiveIntensity: .85, transparent: true, opacity: .62 }),
+    trunk: std(0x3a2a21, { roughness: .9 }),
+    darkRoof: std(0x3a3348, roofOpts(0x3a3348, { roughness: .5, metalness: .4, emissive: 0x1a1030, emissiveIntensity: .5 })),
+    mountain: std(0x3e5950, { roughness: .95, flatShading: true }),
+    mountainDark: std(0x2a3440, { roughness: .95, flatShading: true }),
+    water: new THREE.MeshBasicMaterial({ color: 0x2b7f9e, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }),
+    window: new THREE.MeshBasicMaterial({ map: windowTex }),
+    door: new THREE.MeshBasicMaterial({ map: doorTex })
+  };
+}
+
+function mesh(geo, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  return m;
+}
+
+function glowSprite(color, sx, sy = null, opacity = .6) {
+  if (sy === null) sy = sx;
+  const mat = new THREE.SpriteMaterial({
+    map: softTex, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(sx, sy, 1);
+  s.raycast = () => {};
+  return s;
+}
+
+function cloudSprite(color, sx, sy, opacity, x, y, z, drift = null) {
+  const mat = new THREE.SpriteMaterial({
+    map: cloudTex, color, transparent: true, opacity: Math.min(.9, opacity * 1.7), depthWrite: false
+  });
+  const s = new THREE.Sprite(mat);
+  s.position.set(x, y, z);
+  s.scale.set(sx, sy, 1);
+  s.raycast = () => {};
+  if (drift) cloudDrifts.push({ sprite: s, baseX: x, baseY: y, ...drift });
+  return s;
+}
+
+function addCloud(parent, color, sx, sy, opacity, x, y, z, drift = null) {
+  const s = cloudSprite(color, sx, sy, opacity, x, y, z, drift);
+  parent.add(s);
+  return s;
+}
+
+function addFlatRing(parent, rIn, rOut, y, color, opacity = .3) {
+  const m = new THREE.Mesh(
+    new THREE.RingGeometry(rIn, rOut, 96),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = y;
+  m.raycast = () => {};
+  parent.add(m);
+  return m;
+}
+
+/* ============================================================
+   中式建筑几何
+   ============================================================ */
+function makeHipRoofGeometry(hw, hd, h, ridgeRatio = .45, seg = 5) {
+  const positions = [];
+  const indices = [];
+  const uvs = [];
+  const profile = (t) => ({
+    y: h * t,
+    x: hw * (1 - (1 - ridgeRatio) * t),
+    z: hd * (1 - Math.pow(t, 1.65))
+  });
+
+  function surface(pointAt, cols = 4) {
+    const base = positions.length / 3;
+    for (let i = 0; i <= seg; i++) {
+      const { y, x, z } = profile(i / seg);
+      for (let j = 0; j <= cols; j++) {
+        const s = j / cols;
+        const p = pointAt(s, x, z, y);
+        positions.push(p[0], p[1], p[2]);
+        uvs.push(s, i / seg);
+      }
+    }
+    for (let i = 0; i < seg; i++) {
+      for (let j = 0; j < cols; j++) {
+        const a = base + i * (cols + 1) + j;
+        const b = a + 1;
+        const c = a + (cols + 1);
+        const d = c + 1;
+        indices.push(a, c, b, b, c, d);
+      }
+    }
+  }
+
+  surface((s, x, z, y) => [-x + 2 * x * s, y, z]);
+  surface((s, x, z, y) => [x - 2 * x * s, y, -z]);
+  surface((s, x, z, y) => [-x, y, -z + 2 * z * s]);
+  surface((s, x, z, y) => [x, y, z - 2 * z * s]);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function createRoof({ hw, hd, h, mat, ridgeRatio = .45, detailed = false, seg = 5 }) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(makeHipRoofGeometry(hw, hd, h, ridgeRatio, seg), mat));
+
+  if (detailed) {
+    const t = .07;
+    g.add(mesh(new THREE.BoxGeometry(hw * 2 + .12, .07, .07), M.gold, 0, .02, hd));
+    g.add(mesh(new THREE.BoxGeometry(hw * 2 + .12, .07, .07), M.gold, 0, .02, -hd));
+    g.add(mesh(new THREE.BoxGeometry(.07, .07, hd * 2 + .12), M.gold, -hw, .02, 0));
+    g.add(mesh(new THREE.BoxGeometry(.07, .07, hd * 2 + .12), M.gold, hw, .02, 0));
+
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const curve = new THREE.QuadraticBezierCurve3(
+          new THREE.Vector3(sx * hw, .02, sz * hd),
+          new THREE.Vector3(sx * (hw + .1), .02, sz * (hd + .1)),
+          new THREE.Vector3(sx * (hw + .34), .32, sz * (hd + .34))
+        );
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 7, .035, 5, false), M.gold));
+      }
+    }
+
+    g.add(mesh(new THREE.BoxGeometry(hw * ridgeRatio * 2 + .16, .13, .13), M.goldBright, 0, h + .03, 0));
+    for (const sx of [-1, 1]) {
+      const rx = sx * (hw * ridgeRatio + .02);
+      const curve = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(rx, h + .04, 0),
+        new THREE.Vector3(rx + sx * .22, h + .1, 0),
+        new THREE.Vector3(rx + sx * .3, h + .36, 0)
+      );
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, .045, 5, false), M.goldBright));
+      g.add(mesh(new THREE.SphereGeometry(.07, 8, 8), M.goldBright, rx + sx * .3, h + .38, 0));
+    }
+  } else {
+    g.add(mesh(new THREE.BoxGeometry(hw * ridgeRatio * 2 + .1, .1, .1), M.gold, 0, h + .02, 0));
+  }
+  return g;
+}
+
+function createPavilion({
+  w = 1.4, h = 1.1, roofH = .8, roofMat = M.goldRoof, bodyMat = M.redWall,
+  baseMat = M.marble, detailed = false, tiers = 1, doorColor = 0xffc36b, columnMat = M.gold, plaque = null, palaceName = null
+} = {}) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(w * 1.35, .14, w * 1.05), baseMat, 0, .07, 0));
+  if (detailed) {
+    g.add(mesh(new THREE.BoxGeometry(w * 1.37, .025, w * 1.07), M.gold, 0, .145, 0));
+  }
+  let y = .14;
+  let bw = w, bh = h, rh = roofH;
+
+  for (let tier = 0; tier < tiers; tier++) {
+    g.add(mesh(new THREE.BoxGeometry(bw, bh, bw * .78), bodyMat, 0, y + bh / 2, 0));
+    if (detailed) {
+      g.add(mesh(new THREE.BoxGeometry(bw * 1.02, .07, bw * .8), M.gold, 0, y + bh - .035, 0));
+    }
+
+    const colGeo = new THREE.CylinderGeometry(bw * .04, bw * .045, bh, 6);
+    const zFront = bw * .39;
+    const xOff = bw * .43;
+    const cols = detailed
+      ? [[-xOff, zFront], [xOff, zFront], [-xOff, -zFront], [xOff, -zFront]]
+      : [[-xOff, zFront], [xOff, zFront]];
+    for (const [cx, cz] of cols) {
+      g.add(mesh(colGeo, columnMat, cx, y + bh / 2, cz));
+    }
+
+    if (tier === 0) {
+      const frontZ = bw * .39 + .012;
+      const doorH = Math.min(bw * .42, bh * .66);
+      const doorW = doorH * 2 / 3;
+      g.add(mesh(new THREE.PlaneGeometry(doorW, doorH), doorMaterial(doorColor), 0, y + bh * .08 + doorH / 2, frontZ));
+
+      const winH = Math.min(bw * .30, bh * .4);
+      const winW = winH * 2 / 3;
+      for (const sx of [-1, 1]) {
+        g.add(mesh(new THREE.PlaneGeometry(winW, winH), M.window, sx * bw * .30, y + bh * .56, frontZ));
+      }
+      if (detailed) {
+        for (const sx of [-1, 1]) {
+          const wMesh = mesh(new THREE.PlaneGeometry(winW, winH), M.window, sx * (bw / 2 + .012), y + bh * .55, 0);
+          wMesh.rotation.y = sx * Math.PI / 2;
+          g.add(wMesh);
+        }
+      }
+      if (plaque) {
+        const pw = Math.min(bw * .56, 2.0);
+        const ph = pw * 84 / 320;
+        g.add(mesh(new THREE.PlaneGeometry(pw, ph), plaqueMaterial(plaque), 0, y + bh - .23, frontZ + .008));
+      }
+    }
+
+    y += bh;
+    const roof = createRoof({
+      hw: bw * .86, hd: bw * .68, h: rh, mat: roofMat, ridgeRatio: .42,
+      detailed, seg: detailed ? 5 : 3
+    });
+    roof.position.y = y;
+    g.add(roof);
+
+    y += rh;
+    if (tier < tiers - 1) y -= rh * .32;
+    bw *= .78;
+    bh *= .82;
+    rh *= .82;
+  }
+
+  if (detailed) {
+    for (let st = 0; st < 3; st++) {
+      const sd = w * .12;
+      g.add(mesh(new THREE.BoxGeometry(w * .42, .06, sd), M.marble, 0, .115 - st * .035, w * .525 + sd * (st + .5)));
+    }
+  }
+
+  if (detailed || tiers > 1) {
+    g.add(mesh(new THREE.SphereGeometry(.11, 8, 8), M.goldBright, 0, y + .02, 0));
+  }
+  if (plaque || palaceName) g.userData.palaceName = palaceName || plaque;
+  return g;
+}
+
+function createGate({ scale = 1, plaque = null, roofMat = M.goldRoof, bodyMat = M.redWall, portalColor = 0xffd38a } = {}) {
+  const g = new THREE.Group();
+
+  g.add(mesh(new THREE.BoxGeometry(4.8, .32, 2.0), M.marble, 0, .16, 0));
+  for (let i = 0; i < 3; i++) {
+    g.add(mesh(new THREE.BoxGeometry(2.5 - i * .15, .12, .34), M.marble, 0, .27 - i * .1, 1.2 + i * .3));
+  }
+
+  const colGeo = new THREE.CylinderGeometry(.14, .16, 2.4, 8);
+  for (const x of [-1.75, -1.0, 1.0, 1.75]) {
+    for (const z of [-.48, .48]) {
+      g.add(mesh(colGeo, M.redColumn, x, 1.52, z));
+    }
+  }
+
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(.55, 2.1, .38), bodyMat, sx * 1.4, 1.37, 0));
+    g.add(mesh(new THREE.PlaneGeometry(.27, .41), M.window, sx * 1.4, 1.58, .195));
+  }
+  g.add(mesh(new THREE.BoxGeometry(4.2, .28, .55), M.gold, 0, 2.78, 0));
+  g.add(mesh(new THREE.BoxGeometry(4.0, .16, .8), bodyMat, 0, 2.98, 0));
+
+  const portalMat = new THREE.MeshBasicMaterial({
+    color: portalColor, transparent: true, opacity: .38, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const portal = mesh(new THREE.PlaneGeometry(1.7, 2.3), portalMat, 0, 1.42, .04);
+  portal.raycast = () => {};
+  g.add(portal);
+
+  const glow = glowSprite(portalColor, 3.8, 3.2, .42);
+  glow.position.set(0, 1.45, .2);
+  g.add(glow);
+
+  const roof = createRoof({ hw: 2.55, hd: 1.25, h: 1.05, mat: roofMat, ridgeRatio: .55, detailed: true, seg: 5 });
+  roof.position.y = 3.06;
+  g.add(roof);
+  g.add(mesh(new THREE.SphereGeometry(.13, 8, 8), M.goldBright, 0, 4.2, 0));
+
+  if (plaque) {
+    g.add(mesh(new THREE.PlaneGeometry(1.3, .34), plaqueMaterial(plaque), 0, 2.9, .7));
+  }
+
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.CylinderGeometry(.045, .055, 1.55, 6), M.gold, sx * 2.15, .78, .72));
+    g.add(mesh(new THREE.SphereGeometry(.15, 10, 10), basicMat(0xffd07a), sx * 2.15, 1.63, .72));
+    const gl = glowSprite(0xffc06a, 1.7, 1.7, .5);
+    gl.position.set(sx * 2.15, 1.63, .72);
+    g.add(gl);
+  }
+
+  g.scale.setScalar(scale);
+  if (plaque) g.userData.palaceName = plaque;
+  return g;
+}
+
+function createLantern(scale = 1) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(.09, .12, .2, 8), M.marble, 0, .1, 0));
+  g.add(mesh(new THREE.CylinderGeometry(.035, .05, 1.75, 6), M.gold, 0, 1.07, 0));
+  g.add(mesh(new THREE.CylinderGeometry(.16, .16, .04, 8), M.gold, 0, 1.9, 0));
+  g.add(mesh(new THREE.SphereGeometry(.16, 12, 12), basicMat(0xffd07a), 0, 2.07, 0));
+  g.add(mesh(new THREE.ConeGeometry(.2, .16, 6), M.gold, 0, 2.28, 0));
+  const gl = glowSprite(0xffc06a, 1.8, 1.8, .55);
+  gl.position.set(0, 2.07, 0);
+  g.add(gl);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function createCorridor(len = 3.2) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(len + .4, .14, 1.1), M.marble, 0, .07, 0));
+  g.add(mesh(new THREE.BoxGeometry(len + .42, .025, 1.12), M.gold, 0, .145, 0));
+  const colGeo = new THREE.CylinderGeometry(.055, .065, .85, 6);
+  for (let i = 0; i < 5; i++) {
+    const x = -len / 2 + i * len / 4;
+    for (const z of [-.32, .32]) {
+      g.add(mesh(colGeo, M.redColumn, x, .14 + .425, z));
+    }
+  }
+  g.add(mesh(new THREE.BoxGeometry(len, .08, .7), M.darkRed, 0, .14 + .72, 0));
+  const roof = createRoof({
+    hw: len / 2 + .36, hd: .74, h: .55, mat: M.goldRoof, ridgeRatio: .8, detailed: true, seg: 4
+  });
+  roof.position.y = .95;
+  g.add(roof);
+  g.userData.palaceName = '朝廊';
+  return g;
+}
+
+function createGrandHall() {
+  const g = new THREE.Group();
+
+  g.add(mesh(new THREE.BoxGeometry(11.5, .45, 8.4), M.marble, 0, .225, 0));
+  g.add(mesh(new THREE.BoxGeometry(10.2, .35, 7.2), M.marble, 0, .625, 0));
+  g.add(mesh(new THREE.BoxGeometry(9.0, .3, 6.2), M.marble, 0, .95, 0));
+  g.add(mesh(new THREE.BoxGeometry(11.54, .045, 8.44), M.gold, 0, .45, 0));
+  g.add(mesh(new THREE.BoxGeometry(10.24, .045, 7.24), M.gold, 0, .8, 0));
+  g.add(mesh(new THREE.BoxGeometry(9.04, .04, 6.24), M.gold, 0, 1.1, 0));
+
+  for (let i = 0; i < 6; i++) {
+    g.add(mesh(new THREE.BoxGeometry(3.8, .15, .42), M.marble, 0, .85 - i * .16, 4.1 + i * .36));
+  }
+  for (const sx of [-1, 1]) {
+    const rail = mesh(new THREE.BoxGeometry(.16, .16, 2.5), M.marble, sx * 1.95, .9, 5.0);
+    rail.rotation.x = -0.48;
+    g.add(rail);
+  }
+
+  // 第二层台基栏杆
+  const postGeo = new THREE.CylinderGeometry(.045, .055, .42, 6);
+  const posts = [];
+  for (let i = 0; i < 8; i++) {
+    const z = -3.4 + i * (6.8 / 7);
+    posts.push([-4.95, z], [4.95, z]);
+  }
+  for (let i = 0; i < 8; i++) {
+    posts.push([-4.95 + i * (9.9 / 7), -3.45]);
+  }
+  const postMesh = new THREE.InstancedMesh(postGeo, M.gold, posts.length);
+  const pd = new THREE.Object3D();
+  posts.forEach(([x, z], i) => {
+    pd.position.set(x, 1.01, z);
+    pd.updateMatrix();
+    postMesh.setMatrixAt(i, pd.matrix);
+  });
+  postMesh.instanceMatrix.needsUpdate = true;
+  g.add(postMesh);
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(.05, .06, 6.8), M.gold, sx * 4.95, 1.24, 0));
+  }
+  g.add(mesh(new THREE.BoxGeometry(9.9, .06, .05), M.gold, 0, 1.24, -3.45));
+
+  const bodyY = 1.1;
+  g.add(mesh(new THREE.BoxGeometry(7.6, 3.0, 4.8), M.redWall, 0, bodyY + 1.5, 0));
+  g.add(mesh(new THREE.BoxGeometry(7.75, .2, 4.95), M.gold, 0, bodyY + 2.92, 0));
+  g.add(mesh(new THREE.BoxGeometry(7.66, .08, 4.86), M.gold, 0, bodyY + .06, 0));
+
+  // 鎏金大门（双扇门扇 + 铜钉）
+  for (const x of [-1.9, 0, 1.9]) {
+    g.add(mesh(new THREE.PlaneGeometry(1.02, 1.6), doorMaterial(0xffd08a), x, bodyY + .12 + .8, 2.415));
+  }
+  // 正面窗
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.PlaneGeometry(.68, 1.02), M.window, sx * 3.02, bodyY + 1.62, 2.415));
+  }
+  // 侧面窗
+  for (const sx of [-1, 1]) {
+    for (const z of [-1.2, 1.2]) {
+      const wMesh = mesh(new THREE.PlaneGeometry(.68, 1.02), M.window, sx * 3.812, bodyY + 1.62, z);
+      wMesh.rotation.y = sx * Math.PI / 2;
+      g.add(wMesh);
+    }
+  }
+
+  const colGeo = new THREE.CylinderGeometry(.14, .16, 3.0, 8);
+  for (let i = 0; i < 6; i++) {
+    g.add(mesh(colGeo, M.redColumn, -3.3 + i * 1.32, bodyY + 1.5, 2.58));
+  }
+  for (const sx of [-1, 1]) {
+    for (const z of [-1.4, 1.4]) {
+      g.add(mesh(colGeo, M.redColumn, sx * 3.75, bodyY + 1.5, z));
+    }
+  }
+
+  // 斗拱带
+  const dgMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.18, .16, .2), M.gold, 40);
+  const dgDummy = new THREE.Object3D();
+  let dgi = 0;
+  for (let i = 0; i < 12; i++) {
+    const x = -3.6 + i * (7.2 / 11);
+    for (const z of [-2.62, 2.62]) {
+      dgDummy.position.set(x, bodyY + 2.98, z);
+      dgDummy.updateMatrix();
+      dgMesh.setMatrixAt(dgi++, dgDummy.matrix);
+    }
+  }
+  for (let i = 0; i < 8; i++) {
+    const z = -1.8 + i * (3.6 / 7);
+    for (const x of [-3.86, 3.86]) {
+      dgDummy.position.set(x, bodyY + 2.98, z);
+      dgDummy.updateMatrix();
+      dgMesh.setMatrixAt(dgi++, dgDummy.matrix);
+    }
+  }
+  dgMesh.instanceMatrix.needsUpdate = true;
+  g.add(dgMesh);
+
+  const lowerRoof = createRoof({
+    hw: 5.25, hd: 3.55, h: 1.55, mat: M.goldRoof, ridgeRatio: .55, detailed: true, seg: 6
+  });
+  lowerRoof.position.y = bodyY + 3.0;
+  g.add(lowerRoof);
+
+  g.add(mesh(new THREE.BoxGeometry(4.7, 1.2, 2.9), M.redWall, 0, bodyY + 4.95, 0));
+  g.add(mesh(new THREE.BoxGeometry(4.85, .16, 3.05), M.gold, 0, bodyY + 5.5, 0));
+  for (const x of [-1.3, 0, 1.3]) {
+    g.add(mesh(new THREE.PlaneGeometry(.36, .54), M.window, x, bodyY + 4.95, 1.46));
+  }
+
+  const upperRoof = createRoof({
+    hw: 3.8, hd: 2.55, h: 1.55, mat: M.goldRoof, ridgeRatio: .55, detailed: true, seg: 6
+  });
+  upperRoof.position.y = bodyY + 5.58;
+  g.add(upperRoof);
+
+  g.add(mesh(new THREE.SphereGeometry(.2, 12, 12), M.goldBright, 0, bodyY + 7.25, 0));
+  g.add(mesh(new THREE.PlaneGeometry(2.6, .6825), plaqueMaterial('凌霄宝殿'), 0, bodyY + 2.55, 2.78));
+  g.userData.palaceName = '凌霄宝殿';
+
+  return g;
+}
+
+function createPeachTree(scale = 1, color = 0xf0a6b5) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.CylinderGeometry(.06, .1, .95, 6), M.trunk, 0, .475, 0));
+  const c = new THREE.Color(color);
+  const crownMat = new THREE.MeshStandardMaterial({
+    color, roughness: .8, metalness: 0, emissive: c.clone().multiplyScalar(.28), emissiveIntensity: .4, flatShading: true
+  });
+  for (const [x, y, z, r] of [[0, 1.25, 0, .55], [.38, 1.05, .15, .42], [-.35, 1.1, -.12, .44]]) {
+    g.add(mesh(new THREE.SphereGeometry(r, 8, 6), crownMat, x, y, z));
+  }
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function createHouse(scale = 1) {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(1.1, .55, .8), M.marble, 0, .28, 0));
+  const roof = createRoof({ hw: .75, hd: .56, h: .38, mat: M.jadeRoof, ridgeRatio: .45, detailed: false, seg: 3 });
+  roof.position.y = .55;
+  g.add(roof);
+  g.add(mesh(new THREE.PlaneGeometry(.22, .33), doorMaterial(0xffc36b), 0, .28, .41));
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function sideColor(kind) {
+  return kind === 'stars' ? 0xb9a7f0 : kind === 'moon' ? 0xbfe0ff : kind === 'sun' ? 0xffb45e : 0x86d2b4;
+}
+
+function createSidePalace(kind, plaque = null) {
+  const g = new THREE.Group();
+  if (plaque) g.userData.palaceName = plaque;
+
+  const rock = mesh(new THREE.CylinderGeometry(2.2, .45, 1.5, 9, 1), M.rock, 0, -.75, 0);
+  rock.rotation.y = kind.length * .7;
+  g.add(rock);
+  g.add(mesh(new THREE.CylinderGeometry(2.35, 2.2, .22, 20), M.earthTop, 0, .11, 0));
+  addFlatRing(g, 2.0, 2.32, .24, sideColor(kind), .3);
+
+  const cloudMat = new THREE.MeshStandardMaterial({
+    color: 0xdfe7ff, roughness: 1, metalness: 0, transparent: true, opacity: .12, flatShading: true, depthWrite: false
+  });
+  for (const [dx, dy, dz, s] of [[1.9, -.2, .5, 1.1], [-1.8, -.25, .8, 1.2], [.4, -.45, -1.7, 1.25], [-1.4, -.55, -1.0, 1.0]]) {
+    const b = mesh(new THREE.SphereGeometry(1, 7, 5), cloudMat, dx, dy, dz);
+    b.scale.set(s * 1.6, s * .55, s * 1.15);
+    g.add(b);
+  }
+
+  const roofMat = kind === 'moon' ? M.lightRoof : kind === 'sun' ? M.goldRoof : kind === 'stars' ? M.violetRoof : M.jadeRoof;
+  const p = createPavilion({
+    w: 1.8, h: 1.55, roofH: 1.1, roofMat, bodyMat: M.marble, detailed: true,
+    tiers: kind === 'sun' ? 1 : 2, columnMat: M.gold, doorColor: 0xffe0a0, plaque
+  });
+  p.position.y = .22;
+  p.scale.setScalar(.82);
+  g.add(p);
+
+  if (kind === 'moon') {
+    const moonMat = new THREE.MeshStandardMaterial({
+      color: 0xe7f2ff, roughness: .4, metalness: .1, emissive: 0x9cc9ff, emissiveIntensity: .9
+    });
+    const moon = mesh(new THREE.SphereGeometry(.95, 24, 24), moonMat, 1.75, 2.7, -.85);
+    g.add(moon);
+    const gl = glowSprite(0x9cc9ff, 5.5, 5.5, .6);
+    gl.position.copy(moon.position);
+    g.add(gl);
+  } else if (kind === 'sun') {
+    const sunMat = new THREE.MeshStandardMaterial({
+      color: 0xffc46a, roughness: .35, metalness: .1, emissive: 0xff8a2a, emissiveIntensity: 1.4
+    });
+    const sun = mesh(new THREE.SphereGeometry(.8, 24, 24), sunMat, 1.7, 2.6, -.9);
+    g.add(sun);
+    const gl = glowSprite(0xffb04a, 6.5, 6.5, .65);
+    gl.position.copy(sun.position);
+    g.add(gl);
+  } else if (kind === 'stars') {
+    const starMat = new THREE.MeshBasicMaterial({ color: 0xd7e4ff });
+    const pts = [[1.6, 2.6, -.8], [.9, 3.3, -.4], [.2, 2.9, -1.1], [-1.1, 3.0, -.5], [-1.5, 2.3, -1.0], [.6, 2.1, -1.3]];
+    for (const [x, y, z] of pts) {
+      g.add(mesh(new THREE.SphereGeometry(.11, 8, 8), starMat, x, y, z));
+      const gl = glowSprite(0xbfd4ff, 1.7, 1.7, .6);
+      gl.position.set(x, y, z);
+      g.add(gl);
+    }
+    const lineGeo = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p)));
+    const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0x9cb6ff, transparent: true, opacity: .35 }));
+    line.raycast = () => {};
+    g.add(line);
+  } else {
+    const extra = createPavilion({
+      w: 1.2, h: 1.1, roofH: .8, roofMat: M.goldRoof, bodyMat: M.marble, detailed: false, columnMat: M.gold
+    });
+    extra.position.set(1.6, .22, -1.0);
+    extra.rotation.y = .5;
+    g.add(extra);
+  }
+
+  const gl = glowSprite(sideColor(kind), 6, 2.8, .28);
+  gl.position.set(0, .8, 0);
+  g.add(gl);
+  return g;
+}
+
+/* ============================================================
+   五层场景
+   ============================================================ */
+function buildDaluo() {
+  const g = new THREE.Group();
+
+  const baseMat = new THREE.MeshStandardMaterial({
+    color: 0x2a2414, roughness: .35, metalness: .65, emissive: 0x6b4c14, emissiveIntensity: .65
+  });
+  g.add(mesh(new THREE.CylinderGeometry(6.9, 5.9, .55, 72), baseMat, 0, -.28, 0));
+  addFlatRing(g, 5.8, 6.72, .012, 0xffe2a0, .42);
+  addFlatRing(g, 2.6, 2.75, .016, 0xffe2a0, .3);
+
+  const underGlow = glowSprite(0xffd98a, 16, 8, .26);
+  underGlow.position.set(0, 1.2, 0);
+  g.add(underGlow);
+
+  addCloud(g, 0xffe4b0, 22, 6, .1, 0, -.4, 0, { speed: .06, amp: 1.6, phase: .5 });
+  addCloud(g, 0xffe8c0, 16, 4.5, .12, 4.5, .6, 3.5, { speed: .05, amp: 1.4, phase: 2.3 });
+  addCloud(g, 0xd9c0ff, 18, 5, .1, -4.5, 1.2, -3, { speed: .045, amp: 1.5, phase: 3.6 });
+  addCloud(g, 0xfff0cf, 12, 3.5, .16, 5.4, .1, 6.0, { speed: .045, amp: 1.3, phase: 4.4 });
+  addCloud(g, 0xffe6b8, 11, 3.2, .14, -5.6, .2, 5.2, { speed: .04, amp: 1.2, phase: 5.1 });
+
+  // 莲台
+  const petalMat = new THREE.MeshStandardMaterial({
+    color: 0xf6e0a8, roughness: .32, metalness: .2, emissive: 0xa97828, emissiveIntensity: .85
+  });
+  const petals = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), petalMat, 18);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 18; i++) {
+    const a = i / 18 * Math.PI * 2;
+    dummy.position.set(Math.sin(a) * 2.25, .42, Math.cos(a) * 2.25);
+    dummy.rotation.set(-.38, a, 0);
+    dummy.scale.set(.3, .075, .74);
+    dummy.updateMatrix();
+    petals.setMatrixAt(i, dummy.matrix);
+  }
+  petals.instanceMatrix.needsUpdate = true;
+  petals.raycast = () => {};
+  g.add(petals);
+
+  // 三清宫殿
+  const bodyMats = [
+    M.marble,
+    new THREE.MeshStandardMaterial({ color: 0x7cc8b5, roughness: .4, metalness: .2, emissive: 0x0c3a31, emissiveIntensity: .5 }),
+    new THREE.MeshStandardMaterial({ color: 0xe6c98f, roughness: .45, metalness: .3, emissive: 0x3a2a0d, emissiveIntensity: .4 })
+  ];
+  const angles = [.55, 2.65, 4.75];
+  angles.forEach((a, i) => {
+    const p = createPavilion({
+      w: 2.0, h: 2.2, roofH: 1.4, roofMat: M.goldRoof, bodyMat: bodyMats[i],
+      detailed: true, tiers: 1, columnMat: M.gold, doorColor: 0xffe0a0,
+      plaque: ['玉清殿', '上清殿', '太清殿'][i],
+      palaceName: ['清微天 · 玉清境', '禹余天 · 上清境', '大赤天 · 太清境'][i]
+    });
+    p.position.set(Math.sin(a) * 4.6, .08, Math.cos(a) * 4.6);
+    p.rotation.y = a;
+    g.add(p);
+
+    const gl = glowSprite(0xffe2a0, 4.4, 2.4, .32);
+    gl.position.set(p.position.x, .9, p.position.z);
+    g.add(gl);
+  });
+
+  // 中央光柱
+  const stemMat = new THREE.MeshBasicMaterial({
+    color: 0xffe2a0, transparent: true, opacity: .32, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const stem = mesh(new THREE.CylinderGeometry(.07, .16, 3.9, 10), stemMat, 0, 2.35, 0);
+  stem.raycast = () => {};
+  g.add(stem);
+
+  // 大罗宝珠
+  const orbY = 4.55;
+  g.add(mesh(new THREE.SphereGeometry(.78, 24, 24), M.goldBright, 0, orbY, 0));
+  const orbGlow = glowSprite(0xffe3a4, 10, 10, .7);
+  orbGlow.position.set(0, orbY, 0);
+  g.add(orbGlow);
+  const orbGlow2 = glowSprite(0xffefc4, 4.5, 4.5, .85);
+  orbGlow2.position.set(0, orbY, 0);
+  g.add(orbGlow2);
+
+  // 浑天仪金环
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xffe2a0, transparent: true, opacity: .65, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  for (let i = 0; i < 3; i++) {
+    const pivot = new THREE.Group();
+    pivot.position.y = orbY;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35 + i * .38, .035, 8, 96), haloMat);
+    ring.rotation.x = i === 0 ? Math.PI / 2 : .45 + i * .35;
+    ring.rotation.y = i * .8;
+    ring.raycast = () => {};
+    pivot.add(ring);
+    g.add(pivot);
+    spinners.push({ obj: pivot, axis: 'y', speed: [.18, -.14, .11][i] });
+  }
+
+  // 顶天光柱
+  const topBeam = mesh(new THREE.CylinderGeometry(.035, .035, 2.6, 6), stemMat, 0, orbY + 1.65, 0);
+  topBeam.raycast = () => {};
+  g.add(topBeam);
+
+  addCloud(g, 0xd9c28c, 26, 7, .1, 0, -1.2, 0, { speed: .07, amp: 2.4, phase: .4 });
+  addCloud(g, 0x8f7cc9, 20, 6, .07, 3, -1.8, -4, { speed: .05, amp: 1.5, phase: 1.8 });
+  return g;
+}
+
+function buildSifan() {
+  const g = new THREE.Group();
+
+  addFlatRing(g, 9.3, 9.48, -1.0, 0xb9a7f0, .16);
+
+  const islands = [[.75, 1.05], [2.35, 1.25], [3.95, .95], [5.55, 1.15]];
+  islands.forEach(([angle, yUp], idx) => {
+    const ig = new THREE.Group();
+    ig.position.set(Math.sin(angle) * 7.9, yUp, Math.cos(angle) * 7.9);
+    ig.rotation.y = angle;
+    g.add(ig);
+
+    const discMat = new THREE.MeshStandardMaterial({
+      color: 0x5b5580, roughness: .75, metalness: .15, emissive: 0x241a45, emissiveIntensity: .4
+    });
+    ig.add(mesh(new THREE.CylinderGeometry(2.25, 1.2, .5, 10), discMat, 0, -.25, 0));
+    addFlatRing(ig, 2.15, 2.38, .02, 0xb9a7f0, .4);
+
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xd8d2ff, roughness: 1, metalness: 0, transparent: true, opacity: .16, flatShading: true, depthWrite: false
+    });
+    for (const [dx, dy, dz, s] of [[1.8, -.1, .6, 1.1], [-1.7, -.05, .7, 1.2], [.5, -.2, -1.5, 1.3], [-1.2, -.3, -1.1, 1.0], [2.2, -.35, -.6, .9]]) {
+      const blob = mesh(new THREE.SphereGeometry(1, 7, 5), cloudMat, dx, dy, dz);
+      blob.scale.set(s * 1.7, s * .55, s * 1.2);
+      ig.add(blob);
+    }
+
+    const pav = createPavilion({
+      w: 1.75, h: 1.5, roofH: 1.0, roofMat: idx % 2 ? M.violetRoof : M.goldRoof,
+      bodyMat: M.marble, detailed: true, tiers: idx === 1 ? 2 : 1, columnMat: M.gold, doorColor: 0xd9c8ff,
+      plaque: ['常融天', '玉隆天', '梵度天', '贾奕天'][idx]
+    });
+    pav.position.y = .25;
+    ig.add(pav);
+
+    const gl = glowSprite(0xb9a7f0, 5.2, 2.6, .35);
+    gl.position.set(0, .7, 0);
+    ig.add(gl);
+    ig.add(cloudSprite(0xcdc4ff, 6.5, 2.6, .12, 0, -.4, 0));
+  });
+
+  // 中央悬浮明灯
+  const centerY = 2.25;
+  g.add(mesh(new THREE.SphereGeometry(.3, 16, 16), M.goldBright, 0, centerY, 0));
+  const cg = glowSprite(0xcbb8ff, 5.5, 5.5, .55);
+  cg.position.set(0, centerY, 0);
+  g.add(cg);
+  const pivot = new THREE.Group();
+  pivot.position.y = centerY;
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xd1c2ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(1.0, .03, 6, 64), haloMat);
+  ringMesh.rotation.x = Math.PI / 2.6;
+  ringMesh.raycast = () => {};
+  pivot.add(ringMesh);
+  g.add(pivot);
+  spinners.push({ obj: pivot, axis: 'y', speed: .16 });
+
+  addCloud(g, 0x6d7fc0, 28, 8, .13, 0, -1.6, 0, { speed: .07, amp: 2.2, phase: 1.2 });
+  addCloud(g, 0x9c8be0, 20, 5.5, .09, -3, -2.0, 5, { speed: .05, amp: 1.5, phase: 2.6 });
+  addCloud(g, 0xb7a4f0, 20, 5, .09, 4, .2, -4, { speed: .05, amp: 1.6, phase: 4.1 });
+  addCloud(g, 0x8f84d6, 18, 5, .09, 2, 1.8, 5, { speed: .04, amp: 1.3, phase: 5.3 });
+  addCloud(g, 0xd8cbff, 12, 3.5, .14, -5.0, .6, 6.2, { speed: .05, amp: 1.2, phase: 4.7 });
+  addCloud(g, 0xc2b4f5, 11, 3.2, .12, 6.2, .8, 5.0, { speed: .045, amp: 1.1, phase: 5.8 });
+  return g;
+}
+
+function buildSanjie() {
+  const g = new THREE.Group();
+
+  const levels = [
+    { y: 0, radius: 7.8, count: 6, w: 1.55, h: 1.25, roofH: .85, roofMat: M.goldRoof, bodyMat: M.marble, accent: 0xf0a6a6, phase: 0,
+      names: ['太皇黄曾天', '太明玉完天', '清明何童天', '玄胎平育天', '元明文举天', '七曜摩夷天'] },
+    { y: 2.45, radius: 10.4, count: 18, w: 1.15, h: .95, roofH: .68, roofMat: M.cyanRoof, bodyMat: M.marble, accent: 0x7cc4e8, phase: .1,
+      names: ['虚无越衡天', '太极蒙翳天', '赤明和阳天', '玄明恭华天', '耀明宗飘天', '竺落皇笳天', '虚明堂曜天', '观明端靖天', '玄恭庆甲天', '太焕极瑶天', '元载孔升天', '太安皇崖天', '显定极风天', '始黄孝芒天', '太黄翁重天', '无思江由天', '上揲阮乐天', '无极昙誓天'] },
+    { y: 4.9, radius: 6.2, count: 4, w: 1.3, h: 1.65, roofH: .95, roofMat: M.lightRoof, bodyMat: M.ghostBody, accent: 0xbfe6fa, phase: .3,
+      names: ['皓庭霄度天', '渊通元洞天', '翰宠妙成天', '秀乐禁上天'] }
+  ];
+
+  levels.forEach((lv, li) => {
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: lv.accent, transparent: true, opacity: .35, blending: THREE.AdditiveBlending,
+      depthWrite: false, side: THREE.DoubleSide
+    });
+    const flat = mesh(new THREE.RingGeometry(lv.radius - 1.4, lv.radius + 1.25, 96), ringMat, 0, lv.y - .5, 0);
+    flat.rotation.x = -Math.PI / 2;
+    flat.raycast = () => {};
+    g.add(flat);
+
+    const torus = mesh(new THREE.TorusGeometry(lv.radius + 1.1, .035, 6, 128), ringMat, 0, lv.y - .45, 0);
+    torus.rotation.x = Math.PI / 2;
+    torus.raycast = () => {};
+    g.add(torus);
+
+    for (let i = 0; i < lv.count; i++) {
+      const a = i / lv.count * Math.PI * 2 + lv.phase;
+      const p = createPavilion({
+        w: lv.w, h: lv.h, roofH: lv.roofH, roofMat: lv.roofMat, bodyMat: lv.bodyMat,
+        detailed: false, columnMat: M.gold, doorColor: 0xffd08a
+      });
+      p.position.set(Math.sin(a) * lv.radius, lv.y, Math.cos(a) * lv.radius);
+      p.rotation.y = a;
+      p.userData.palaceName = lv.names[i];
+      g.add(p);
+    }
+
+    addCloud(g, 0x6fa8d6, lv.radius * 3.4, 2.8, .11, 0, lv.y - .9, 0, {
+      speed: .045, amp: 1.6, phase: li * 1.7
+    });
+    addCloud(g, lv.accent, lv.radius * 2.6, 2.2, .085, lv.radius * .55, lv.y + .6, -lv.radius * .55, {
+      speed: .05, amp: 1.4, phase: li * 2.3 + 1.1
+    });
+    addCloud(g, 0xd8ecff, lv.radius * 2.2, 2.0, .1, -lv.radius * .45, lv.y + .2, lv.radius * .55, {
+      speed: .045, amp: 1.3, phase: li * 1.9 + .7
+    });
+  });
+
+  const centerGlow = glowSprite(0x7cc4e8, 14, 9, .12);
+  centerGlow.position.set(0, 2.4, 0);
+  g.add(centerGlow);
+
+  return g;
+}
+
+function createGardenPond({ name, radius = 1.8, color = 0x2a8fb0, accent = 0x7cc4e8, glow = 0x5fc8e8, lilies = 5 } = {}) {
+  const g = new THREE.Group();
+  g.userData.palaceName = name;
+  const waterMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false });
+  const water = mesh(new THREE.CylinderGeometry(radius, radius, .06, 36), waterMat, 0, .03, 0);
+  water.raycast = () => {};
+  g.add(water);
+  const rim = mesh(new THREE.TorusGeometry(radius + .08, .07, 6, 56), M.gold, 0, .06, 0);
+  rim.rotation.x = Math.PI / 2;
+  g.add(rim);
+  const gl = glowSprite(glow, radius * 3.2, radius * 1.6, .22);
+  gl.position.set(0, .22, 0);
+  g.add(gl);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e7a63, roughness: .8 });
+  const blossomA = new THREE.MeshStandardMaterial({ color: 0xf2a8b8, roughness: .7, emissive: 0x4a202a, emissiveIntensity: .35 });
+  const blossomB = new THREE.MeshStandardMaterial({ color: 0xd8b0ff, roughness: .7, emissive: 0x30204a, emissiveIntensity: .35 });
+  for (let i = 0; i < lilies; i++) {
+    const a = i / lilies * Math.PI * 2 + .4;
+    const rr = radius * (.35 + (i % 3) * .16);
+    const x = Math.cos(a) * rr;
+    const z = Math.sin(a) * rr;
+    g.add(mesh(new THREE.CylinderGeometry(.26, .26, .025, 8), leafMat, x, .075, z));
+    g.add(mesh(new THREE.SphereGeometry(.1, 8, 6), i % 2 ? blossomB : blossomA, x, .16, z));
+  }
+  return g;
+}
+
+function createJadeForest(name = '琼林') {
+  const g = new THREE.Group();
+  g.userData.palaceName = name;
+  const pav = createPavilion({
+    w: 1.25, h: 1.0, roofH: .78, roofMat: M.jadeRoof, bodyMat: M.marble,
+    detailed: false, columnMat: M.gold, plaque: name
+  });
+  pav.position.y = .06;
+  g.add(pav);
+  const colors = [0x6fcfb5, 0x8fe0c4, 0xd9e6a8, 0xf0d18a, 0xa7e0cf];
+  const trees = [[-2.0, .4, .95], [1.9, .6, .9], [-1.6, -1.5, .9], [1.5, -1.6, 1.0], [.3, 2.1, .85], [2.3, -.7, .8], [-2.4, -.8, .8]];
+  trees.forEach(([x, z, sc], i) => {
+    const tree = createPeachTree(sc, colors[i % colors.length]);
+    tree.position.set(x, .02, z);
+    tree.rotation.y = i * 1.1;
+    g.add(tree);
+  });
+  const gl = glowSprite(0x86d2b4, 7, 3, .25);
+  gl.position.set(0, .8, 0);
+  g.add(gl);
+  return g;
+}
+
+function createRitualTerrace(name = '瑶台') {
+  const g = new THREE.Group();
+  g.userData.palaceName = name;
+  g.add(mesh(new THREE.CylinderGeometry(2.5, 2.75, .28, 36), M.marble, 0, .14, 0));
+  g.add(mesh(new THREE.CylinderGeometry(1.85, 2.0, .28, 36), M.marble, 0, .42, 0));
+  addFlatRing(g, 2.3, 2.5, .3, 0xf0d18a, .35);
+  addFlatRing(g, 1.7, 1.87, .58, 0xf0d18a, .3);
+  const rail = mesh(new THREE.TorusGeometry(2.42, .035, 6, 64), M.gold, 0, .78, 0);
+  rail.rotation.x = Math.PI / 2;
+  g.add(rail);
+  const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.04, .05, .62, 6), M.gold, 16);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 2.42, .47, Math.sin(a) * 2.42);
+    dummy.updateMatrix();
+    posts.setMatrixAt(i, dummy.matrix);
+  }
+  posts.instanceMatrix.needsUpdate = true;
+  g.add(posts);
+  for (let st = 0; st < 4; st++) {
+    g.add(mesh(new THREE.BoxGeometry(1.2, .07, .34), M.marble, 0, .28 - st * .06, 2.5 + st * .28));
+  }
+  g.add(mesh(new THREE.CylinderGeometry(.36, .48, .28, 16), M.gold, 0, .7, 0));
+  g.add(mesh(new THREE.SphereGeometry(.3, 18, 18), M.goldBright, 0, 1.13, 0));
+  const gl = glowSprite(0xb7f0e0, 5.0, 5.0, .55);
+  gl.position.set(0, 1.15, 0);
+  g.add(gl);
+  const haloMat = new THREE.MeshBasicMaterial({ color: 0xb7f0e0, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false });
+  const halo = mesh(new THREE.TorusGeometry(.65, .025, 6, 48), haloMat, 0, 1.15, 0);
+  halo.rotation.x = Math.PI / 2.7;
+  halo.raycast = () => {};
+  g.add(halo);
+  return g;
+}
+
+function createTrainingGround(name = '校仙场') {
+  const g = new THREE.Group();
+  g.userData.palaceName = name;
+  g.add(mesh(new THREE.CylinderGeometry(2.35, 2.5, .14, 32), M.marble, 0, .07, 0));
+  addFlatRing(g, 2.05, 2.3, .15, 0xf0a878, .28);
+  const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.04, .05, .55, 6), M.gold, 16);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 2.35, .27, Math.sin(a) * 2.35);
+    dummy.updateMatrix();
+    posts.setMatrixAt(i, dummy.matrix);
+  }
+  posts.instanceMatrix.needsUpdate = true;
+  g.add(posts);
+  const rail = mesh(new THREE.TorusGeometry(2.35, .03, 6, 56), M.gold, 0, .55, 0);
+  rail.rotation.x = Math.PI / 2;
+  g.add(rail);
+
+  const rackPositions = [-1.0, 1.0];
+  for (const rx of rackPositions) {
+    const rg = new THREE.Group();
+    rg.position.set(rx, .14, -1.55);
+    rg.add(mesh(new THREE.BoxGeometry(.06, .95, .06), M.darkRed, -.55, .48, 0));
+    rg.add(mesh(new THREE.BoxGeometry(.06, .95, .06), M.darkRed, .55, .48, 0));
+    rg.add(mesh(new THREE.BoxGeometry(1.25, .07, .07), M.gold, 0, .82, 0));
+    for (let i = 0; i < 3; i++) {
+      const sx = -.35 + i * .35;
+      rg.add(mesh(new THREE.CylinderGeometry(.02, .02, 1.55, 5), M.gold, sx, .78, .05));
+      rg.add(mesh(new THREE.ConeGeometry(.045, .22, 6), M.goldBright, sx, 1.65, .05));
+    }
+    g.add(rg);
+  }
+
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0xa3261e, roughness: .7, metalness: 0, emissive: 0x3a0805, emissiveIntensity: .35, side: THREE.DoubleSide });
+  for (const [fx, fz] of [[-1.9, .8], [1.9, .8]]) {
+    g.add(mesh(new THREE.CylinderGeometry(.03, .04, 2.2, 5), M.gold, fx, 1.24, fz));
+    const flag = mesh(new THREE.PlaneGeometry(.55, .36), flagMat, fx + .3, 2.05, fz);
+    flag.rotation.y = .3;
+    g.add(flag);
+    g.add(mesh(new THREE.SphereGeometry(.055, 8, 8), M.goldBright, fx, 2.36, fz));
+  }
+  const gl = glowSprite(0xf0a878, 5.2, 2.6, .22);
+  gl.position.set(0, .8, 0);
+  g.add(gl);
+  return g;
+}
+
+function createCommandPlatform(name = '点将台') {
+  const g = new THREE.Group();
+  g.userData.palaceName = name;
+  g.add(mesh(new THREE.CylinderGeometry(2.05, 2.25, .3, 28), M.marble, 0, .15, 0));
+  g.add(mesh(new THREE.CylinderGeometry(1.55, 1.7, .3, 28), M.marble, 0, .45, 0));
+  addFlatRing(g, 1.85, 2.05, .31, 0xf0a878, .32);
+  addFlatRing(g, 1.4, 1.58, .61, 0xf0a878, .3);
+  const rail = mesh(new THREE.TorusGeometry(1.98, .03, 6, 48), M.gold, 0, .8, 0);
+  rail.rotation.x = Math.PI / 2;
+  g.add(rail);
+  const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .045, .62, 6), M.gold, 12);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 1.98, .5, Math.sin(a) * 1.98);
+    dummy.updateMatrix();
+    posts.setMatrixAt(i, dummy.matrix);
+  }
+  posts.instanceMatrix.needsUpdate = true;
+  g.add(posts);
+  for (let st = 0; st < 4; st++) {
+    g.add(mesh(new THREE.BoxGeometry(1.0, .07, .32), M.marble, 0, .3 - st * .065, 2.15 + st * .28));
+  }
+  const drum = mesh(new THREE.CylinderGeometry(.46, .46, .32, 20), M.redWall, 0, 1.2, 0);
+  drum.rotation.x = Math.PI / 2;
+  g.add(drum);
+  for (const z of [-.17, .17]) {
+    g.add(mesh(new THREE.TorusGeometry(.46, .04, 6, 28), M.gold, 0, 1.2, z));
+  }
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(.07, .62, .07), M.darkRed, sx * .55, .9, 0));
+  }
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0xa3261e, roughness: .7, metalness: 0, emissive: 0x3a0805, emissiveIntensity: .35, side: THREE.DoubleSide });
+  for (let i = 0; i < 4; i++) {
+    const a = i / 4 * Math.PI * 2 + Math.PI / 4;
+    const x = Math.cos(a) * 1.72;
+    const z = Math.sin(a) * 1.72;
+    g.add(mesh(new THREE.CylinderGeometry(.028, .035, 2.2, 5), M.gold, x, 1.1, z));
+    const flag = mesh(new THREE.PlaneGeometry(.5, .36), flagMat, x + .26, 1.85, z);
+    flag.rotation.y = i * 1.2;
+    g.add(flag);
+    g.add(mesh(new THREE.SphereGeometry(.06, 8, 8), M.goldBright, x, 2.24, z));
+  }
+  const gl = glowSprite(0xffc08a, 6, 3, .24);
+  gl.position.set(0, 1.2, 0);
+  g.add(gl);
+  return g;
+}
+
+function createMinistry(name, { roofMat = M.goldRoof, bodyMat = M.marble, accent = 0xffd27a, detailed = false } = {}) {
+  const g = new THREE.Group();
+  g.userData.palaceName = name;
+  g.add(mesh(new THREE.CylinderGeometry(2.5, .5, 1.3, 9, 1), M.rock, 0, -.85, 0));
+  g.add(mesh(new THREE.CylinderGeometry(2.6, 2.45, .24, 20), M.earthTop, 0, .12, 0));
+  addFlatRing(g, 2.35, 2.6, .25, accent, .4);
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xdfe7ff, roughness: 1, metalness: 0, transparent: true, opacity: .14, flatShading: true, depthWrite: false });
+  for (const [dx, dy, dz, sc] of [[1.8, -.2, .6, 1.0], [-1.7, -.3, .7, 1.1], [.4, -.5, -1.6, 1.15]]) {
+    const b = mesh(new THREE.SphereGeometry(1, 7, 5), cloudMat, dx, dy, dz);
+    b.scale.set(sc * 1.5, sc * .5, sc * 1.1);
+    g.add(b);
+  }
+  const p = createPavilion({
+    w: 2.3, h: 1.55, roofH: 1.05, roofMat, bodyMat, detailed, tiers: 1,
+    columnMat: M.gold, doorColor: 0xffe0a0, plaque: name
+  });
+  p.position.y = .24;
+  g.add(p);
+  const gl = glowSprite(accent, 5.4, 2.5, .28);
+  gl.position.set(0, .85, 0);
+  g.add(gl);
+  g.add(cloudSprite(0xdfe7ff, 6.5, 2.6, .1, 0, -.5, 0));
+  return g;
+}
+
+function buildTianting() {
+  const g = new THREE.Group();
+
+  // 浮空仙城基座
+  const under = mesh(new THREE.CylinderGeometry(15.4, 4.2, 4.8, 28, 2), M.rock, 0, -2.8, 0);
+  under.rotation.y = .3;
+  g.add(under);
+  g.add(mesh(new THREE.CylinderGeometry(16.0, 16.6, .8, 96, 1), M.marble, 0, -.4, 0));
+
+  addFlatRing(g, 15.35, 15.85, .012, 0xd8b56b, .38);
+  addFlatRing(g, 14.2, 14.6, .014, 0xd8b56b, .2);
+  addFlatRing(g, 6.0, 6.2, .014, 0xd8b56b, .24);
+
+  // 回廊栏杆
+  const rail = mesh(new THREE.TorusGeometry(15.55, .055, 6, 180), M.gold, 0, .72, 0);
+  rail.rotation.x = Math.PI / 2;
+  g.add(rail);
+  const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .09, .72, 6), M.gold, 44);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 44; i++) {
+    const a = i / 44 * Math.PI * 2;
+    dummy.position.set(Math.cos(a) * 15.55, .36, Math.sin(a) * 15.55);
+    dummy.updateMatrix();
+    posts.setMatrixAt(i, dummy.matrix);
+  }
+  posts.instanceMatrix.needsUpdate = true;
+  g.add(posts);
+
+  // 御道红毯
+  const carpetMat = new THREE.MeshStandardMaterial({ color: 0x6f1d1a, roughness: .92 });
+  const carpet = mesh(new THREE.PlaneGeometry(2.5, 5.6), carpetMat, 0, .024, 9.4);
+  carpet.rotation.x = -Math.PI / 2;
+  carpet.raycast = () => {};
+  g.add(carpet);
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(.06, .01, 5.6), M.gold, sx * 1.25, .03, 9.4));
+  }
+
+  // 四门
+  const gateS = createGate({ scale: 1.15, plaque: '南天门' });
+  gateS.position.set(0, 0, 14.2);
+  g.add(gateS);
+  const gateN = createGate({ scale: .98, plaque: '北天门' });
+  gateN.position.set(0, 0, -14.2);
+  gateN.rotation.y = Math.PI;
+  g.add(gateN);
+  const gateE = createGate({ scale: .98, plaque: '东天门' });
+  gateE.position.set(14.2, 0, 0);
+  gateE.rotation.y = Math.PI / 2;
+  g.add(gateE);
+  const gateW = createGate({ scale: .98, plaque: '西天门' });
+  gateW.position.set(-14.2, 0, 0);
+  gateW.rotation.y = -Math.PI / 2;
+  g.add(gateW);
+
+  // 凌霄宝殿
+  const grand = createGrandHall();
+  grand.position.set(0, 0, .3);
+  g.add(grand);
+
+  // 通明殿
+  const tongming = createPavilion({
+    w: 2.7, h: 1.9, roofH: 1.35, roofMat: M.goldRoof, bodyMat: M.redWall,
+    detailed: true, tiers: 1, columnMat: M.redColumn, plaque: '通明殿'
+  });
+  tongming.position.set(0, 0, -7.0);
+  g.add(tongming);
+
+  // 灵官殿
+  const lingguan = createPavilion({
+    w: 2.0, h: 1.5, roofH: 1.05, roofMat: M.goldRoof, bodyMat: M.redWall,
+    detailed: true, columnMat: M.redColumn, plaque: '灵官殿'
+  });
+  lingguan.position.set(8.2, 0, 3.2);
+  lingguan.rotation.y = .35;
+  g.add(lingguan);
+
+  // 七仙阁
+  const qixian = createPavilion({
+    w: 1.6, h: 1.3, roofH: .95, roofMat: M.jadeRoof, bodyMat: M.marble,
+    detailed: true, tiers: 2, columnMat: M.gold, plaque: '七仙阁'
+  });
+  qixian.position.set(-8.4, 0, -4.4);
+  qixian.rotation.y = .35;
+  g.add(qixian);
+
+  // 披香殿
+  const pixiang = createPavilion({
+    w: 2.4, h: 1.8, roofH: 1.3, roofMat: M.goldRoof, bodyMat: M.marble,
+    detailed: true, tiers: 1, columnMat: M.gold, plaque: '披香殿'
+  });
+  pixiang.position.set(-10.6, 0, -.6);
+  pixiang.rotation.y = -.3;
+  g.add(pixiang);
+
+  // 瑶池仙阙
+  const yaochiGroup = new THREE.Group();
+  yaochiGroup.userData.palaceName = '瑶池仙阙';
+  yaochiGroup.position.set(-9.0, 0, 3.6);
+  const pool = mesh(new THREE.CircleGeometry(2.8, 48), M.water, 0, .022, 0);
+  pool.rotation.x = -Math.PI / 2;
+  pool.raycast = () => {};
+  yaochiGroup.add(pool);
+  const poolRing = mesh(new THREE.TorusGeometry(2.85, .06, 6, 64), M.gold, 0, .06, 0);
+  poolRing.rotation.x = Math.PI / 2;
+  yaochiGroup.add(poolRing);
+  const yaochi = createPavilion({
+    w: 1.4, h: 1.25, roofH: .95, roofMat: M.jadeRoof, bodyMat: M.marble,
+    detailed: true, columnMat: M.gold, plaque: '瑶池仙阙'
+  });
+  yaochi.position.set(0, .12, 0);
+  yaochiGroup.add(yaochi);
+  const lotusLeaf = new THREE.MeshStandardMaterial({ color: 0x2e7a63, roughness: .8 });
+  const lotusPink = new THREE.MeshStandardMaterial({ color: 0xf2a8b8, roughness: .7, emissive: 0x4a202a, emissiveIntensity: .35 });
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + .3;
+    const lx = Math.cos(a) * 1.95;
+    const lz = Math.sin(a) * 1.95;
+    yaochiGroup.add(mesh(new THREE.CylinderGeometry(.28, .28, .025, 8), lotusLeaf, lx, .06, lz));
+    yaochiGroup.add(mesh(new THREE.SphereGeometry(.115, 8, 6), lotusPink, lx, .16, lz));
+  }
+  g.add(yaochiGroup);
+
+  // 蟠桃园
+  const peachGarden = new THREE.Group();
+  peachGarden.position.set(8.4, 0, -4.6);
+  peachGarden.userData.palaceName = '蟠桃园';
+  g.add(peachGarden);
+  const peachPav = createPavilion({
+    w: 1.5, h: 1.2, roofH: .9, roofMat: M.goldRoof, bodyMat: M.redWall,
+    detailed: true, columnMat: M.redColumn, plaque: '蟠桃园'
+  });
+  peachPav.position.set(0, .05, 0);
+  peachGarden.add(peachPav);
+  const treePos = [[-1.8, 1.2, .9], [1.6, 1.4, 1.0], [-1.4, -1.5, .95], [1.9, -1.1, .9], [-.2, 1.9, .8], [2.5, .6, .85], [-2.4, 1.8, .8]];
+  treePos.forEach(([x, z, sc], i) => {
+    const tree = createPeachTree(sc);
+    tree.position.set(x, .02, z);
+    tree.rotation.y = i * 1.3;
+    peachGarden.add(tree);
+  });
+
+  // 朝廊、值房、奏事阁
+  for (const sx of [-1, 1]) {
+    const corridor = createCorridor(3.2);
+    corridor.position.set(sx * 4.6, 0, 7.6);
+    corridor.rotation.y = Math.PI / 2;
+    g.add(corridor);
+  }
+  const zhifang = createPavilion({
+    w: 1.8, h: 1.4, roofH: 1.0, roofMat: M.goldRoof, bodyMat: M.redWall,
+    detailed: true, columnMat: M.redColumn, plaque: '值房'
+  });
+  zhifang.position.set(-9.0, 0, 9.3);
+  zhifang.rotation.y = .4;
+  g.add(zhifang);
+  const zoushi = createPavilion({
+    w: 1.8, h: 1.4, roofH: 1.0, roofMat: M.jadeRoof, bodyMat: M.redWall,
+    detailed: true, columnMat: M.redColumn, plaque: '奏事阁'
+  });
+  zoushi.position.set(-12.0, 0, 7.0);
+  zoushi.rotation.y = .5;
+  g.add(zoushi);
+
+  // 点将台、校仙场
+  const command = createCommandPlatform('点将台');
+  command.position.set(11.8, 0, 5.4);
+  g.add(command);
+  const training = createTrainingGround('校仙场');
+  training.position.set(8.4, 0, 9.6);
+  training.rotation.y = -.4;
+  g.add(training);
+
+  // 内宫仙苑：灵沼、琼林、瑶台、流霞池
+  const lingzhao = createGardenPond({ name: '灵沼', radius: 1.9, color: 0x2a8fb0, accent: 0x7cc4e8, glow: 0x5fc8e8, lilies: 6 });
+  lingzhao.position.set(-12.5, 0, -4.6);
+  g.add(lingzhao);
+  const qionglin = createJadeForest('琼林');
+  qionglin.position.set(-10.4, 0, -8.2);
+  g.add(qionglin);
+  const yaotai = createRitualTerrace('瑶台');
+  yaotai.position.set(-5.6, 0, -11.2);
+  g.add(yaotai);
+  const liuxia = createGardenPond({ name: '流霞池', radius: 1.65, color: 0x5a4aa8, accent: 0xf0a6d8, glow: 0xd8a0ff, lilies: 5 });
+  liuxia.position.set(12.0, 0, -7.6);
+  g.add(liuxia);
+
+  // 御道宫灯
+  for (const [x, y, z] of [[-2.9, 0, 10.9], [2.9, 0, 10.9], [-2.9, 0, 8.2], [2.9, 0, 8.2], [-2.6, 0, 5.85], [2.6, 0, 5.85]]) {
+    const lantern = createLantern(1);
+    lantern.position.set(x, y, z);
+    g.add(lantern);
+  }
+
+  // 中央诸司府衙（环列于外环）
+  const ministries = [
+    { name: '雷部', a: .62, roofMat: M.goldRoof, bodyMat: M.darkRed, accent: 0xffd27a, detailed: true },
+    { name: '水部', a: .98, roofMat: M.cyanRoof, bodyMat: M.marble, accent: 0x7cc4e8 },
+    { name: '火部', a: 1.34, roofMat: M.redRoof, bodyMat: M.darkRed, accent: 0xf0805a },
+    { name: '风部', a: 1.70, roofMat: M.tealRoof, bodyMat: M.marble, accent: 0x86d2b4 },
+    { name: '雨部', a: 2.06, roofMat: M.blueRoof, bodyMat: M.darkWall, accent: 0x7fa8ff },
+    { name: '三官署', a: 2.42, roofMat: M.goldRoof, bodyMat: M.redWall, accent: 0xf0d18a },
+    { name: '天曹功过司', a: 2.78, roofMat: M.orangeRoof, bodyMat: M.darkWall, accent: 0xf0a878 },
+    { name: '司命府', a: 3.14, roofMat: M.violetRoof, bodyMat: M.marble, accent: 0xcbb6ff },
+    { name: '禄籍司', a: 3.50, roofMat: M.jadeRoof, bodyMat: M.marble, accent: 0x86d2b4 },
+    { name: '财库司', a: 3.86, roofMat: M.goldRoof, bodyMat: M.redWall, accent: 0xffd27a },
+    { name: '寿星府', a: 4.22, roofMat: M.orangeRoof, bodyMat: M.marble, accent: 0xffc08a },
+    { name: '月老殿', a: 4.58, roofMat: M.pinkRoof, bodyMat: M.redWall, accent: 0xf4a6c2 },
+    { name: '文书台', a: 4.94, roofMat: M.blueRoof, bodyMat: M.marble, accent: 0x9cc9ff },
+    { name: '传旨阁', a: 5.30, roofMat: M.goldRoof, bodyMat: M.redWall, accent: 0xffdf9a },
+    { name: '斗部', a: 5.66, roofMat: M.violetRoof, bodyMat: M.darkWall, accent: 0xb9a7f0, detailed: true }
+  ];
+  const officeRingR = 22.8;
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xffdf9a, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const officeRing = mesh(new THREE.TorusGeometry(officeRingR, .06, 6, 180), ringMat, 0, -1.05, 0);
+  officeRing.rotation.x = Math.PI / 2;
+  officeRing.raycast = () => {};
+  g.add(officeRing);
+  for (const m of ministries) {
+    const office = createMinistry(m.name, m);
+    office.position.set(Math.sin(m.a) * officeRingR, -.6, Math.cos(m.a) * officeRingR);
+    office.rotation.y = m.a;
+    g.add(office);
+  }
+
+  // 近郊独立仙宫
+  const sides = [
+    { kind: 'stars', angle: .92, r: 29.2, y: .8 },
+    { kind: 'moon', angle: 2.4, r: 29.2, y: 1.1 },
+    { kind: 'sun', angle: 4.0, r: 29.2, y: .8 },
+    { kind: 'other', angle: 5.5, r: 29.2, y: .95 }
+  ];
+  const sideNames = { stars: '斗牛宫', moon: '广寒月宫', sun: '太阳宫', other: '真人别馆' };
+  sides.forEach(s => {
+    const sp = createSidePalace(s.kind, sideNames[s.kind]);
+    sp.position.set(Math.sin(s.angle) * s.r, s.y, Math.cos(s.angle) * s.r);
+    sp.rotation.y = s.angle;
+    g.add(sp);
+    addCloud(g, 0x92a0c9, 10, 3.5, .09, sp.position.x, s.y - 1.2, sp.position.z, { speed: .05, amp: 1.2, phase: s.angle });
+  });
+
+  // 其他星府、仙府
+  const extraIsles = [
+    { name: '星府', a: 1.65, roofMat: M.goldRoof, bodyMat: M.marble, accent: 0xffd27a },
+    { name: '仙府', a: 3.20, roofMat: M.cyanRoof, bodyMat: M.marble, accent: 0x7cc4e8 }
+  ];
+  for (const m of extraIsles) {
+    const isle = createMinistry(m.name, m);
+    isle.position.set(Math.sin(m.a) * 28.6, -.2, Math.cos(m.a) * 28.6);
+    isle.rotation.y = m.a;
+    g.add(isle);
+  }
+
+  // 平台边缘的小灯
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2 + .1;
+    const gl = glowSprite(0xffd28a, .9, .9, .55);
+    gl.position.set(Math.sin(a) * 15.2, .95, Math.cos(a) * 15.2);
+    g.add(gl);
+  }
+
+  // 云气
+  addCloud(g, 0xffc98a, 42, 9, .08, 0, 1.5, 2, { speed: .06, amp: 2, phase: .8 });
+  addCloud(g, 0x7f8fc9, 38, 9, .07, 0, -3.0, -3, { speed: .04, amp: 1.8, phase: 2.2 });
+  addCloud(g, 0xffd9a3, 32, 7, .07, 0, 2.4, 8, { speed: .05, amp: 2, phase: 2.8 });
+  addCloud(g, 0x9bb3e0, 40, 9, .07, 0, -3.6, -8, { speed: .035, amp: 2, phase: 3.8 });
+  addCloud(g, 0xffe6bd, 18, 5, .14, -13, -1.0, 13.0, { speed: .05, amp: 2, phase: .4 });
+  addCloud(g, 0xffedcc, 19, 5, .13, 13, -1.2, 13.0, { speed: .045, amp: 1.8, phase: 2.1 });
+  addCloud(g, 0xfff2d8, 24, 5, .11, 0, -3.4, 8.0, { speed: .04, amp: 2.2, phase: 4.0 });
+  addCloud(g, 0xd9c8ff, 16, 4.5, .09, -2, 2.6, 17.0, { speed: .05, amp: 1.6, phase: 5.2 });
+
+  return g;
+}
+
+function buildXiajie() {
+  const g = new THREE.Group();
+  const baseY = .82;
+
+  // 浮空大陆
+  g.add(mesh(new THREE.CylinderGeometry(13, 11.2, 1.3, 28, 2), M.earthTop, 0, .15, 0));
+  g.add(mesh(new THREE.CylinderGeometry(11.2, 2.0, 4.6, 20, 2), M.rock, 0, -2.7, 0));
+  addFlatRing(g, 12.5, 12.9, .81, 0x86d2b4, .14);
+
+  // 诸天星辰
+  const starsG = new THREE.Group();
+  starsG.userData.palaceName = '诸天星辰';
+  starsG.position.set(5.8, baseY, 4.4);
+  g.add(starsG);
+  addFlatRing(starsG, 2.2, 2.55, .03, 0xb9a7f0, .3);
+  const starTower = createPavilion({
+    w: 1.35, h: 1.2, roofH: .9, roofMat: M.violetRoof, bodyMat: M.darkWall,
+    detailed: false, columnMat: M.gold, doorColor: 0xd9c8ff
+  });
+  starTower.scale.setScalar(.9);
+  starsG.add(starTower);
+
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xdfe8ff });
+  const starPts = [[-1.9, 1.0, .6], [-1.4, 2.0, -.2], [-.7, 2.7, .5], [.1, 2.2, -.8], [.9, 2.9, -.1], [1.6, 1.7, .7], [2.0, 2.5, -.5], [-.3, 1.2, 1.6]];
+  for (const [x, y, z] of starPts) {
+    starsG.add(mesh(new THREE.SphereGeometry(.09, 8, 8), starMat, x, y, z));
+    const gl = glowSprite(0xbfd4ff, 1.5, 1.5, .65);
+    gl.position.set(x, y, z);
+    starsG.add(gl);
+  }
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(starPts.map(p => new THREE.Vector3(...p))),
+    new THREE.LineBasicMaterial({ color: 0x9cb6ff, transparent: true, opacity: .3 })
+  );
+  line.raycast = () => {};
+  starsG.add(line);
+
+  // 山川四海
+  const landG = new THREE.Group();
+  landG.userData.palaceName = '山川四海';
+  landG.position.set(-5.8, baseY, 4.0);
+  g.add(landG);
+  const water = mesh(new THREE.CylinderGeometry(2.4, 2.4, .07, 32), M.water, .9, .02, 1.0);
+  water.raycast = () => {};
+  landG.add(water);
+  const waterGlow = glowSprite(0x4db8d8, 6.4, 3.2, .22);
+  waterGlow.position.set(.9, .15, 1.0);
+  landG.add(waterGlow);
+
+  const mounts = [
+    [-2.0, -1.0, 1.25, 4.2, M.mountain],
+    [-.8, -2.0, 1.05, 3.1, M.mountainDark],
+    [-2.7, .8, 1.0, 2.7, M.mountain],
+    [.3, -.6, .85, 2.2, M.mountainDark],
+    [-1.4, 2.2, .8, 1.8, M.mountain]
+  ];
+  for (const [x, z, r, h, mm] of mounts) {
+    landG.add(mesh(new THREE.ConeGeometry(r, h, 6, 1), mm, x, h / 2, z));
+    if (h > 3) {
+      const cap = mesh(new THREE.ConeGeometry(r * .38, h * .28, 6, 1), M.marble, x, h - h * .14, z);
+      landG.add(cap);
+    }
+  }
+  const landPav = createPavilion({
+    w: 1.1, h: 1.0, roofH: .75, roofMat: M.jadeRoof, bodyMat: M.marble,
+    detailed: false, columnMat: M.gold
+  });
+  landPav.position.set(1.9, .04, 1.9);
+  landG.add(landPav);
+
+  // 幽冥地界
+  const darkG = new THREE.Group();
+  darkG.userData.palaceName = '幽冥地界';
+  darkG.position.set(5.4, baseY, -4.9);
+  g.add(darkG);
+  const spires = [[-2.1, -1.4, 1.2, 3.6], [2.2, -1.2, 1.0, 3.0], [-1.4, 1.4, .9, 2.4], [2.4, 1.2, 1.1, 2.8]];
+  for (const [x, z, r, h] of spires) {
+    darkG.add(mesh(new THREE.ConeGeometry(r, h, 6, 1), M.rockDark, x, h / 2, z));
+  }
+  const darkGate = createGate({
+    scale: .72, roofMat: M.darkRoof, bodyMat: M.darkWall, portalColor: 0xff5a4a
+  });
+  darkGate.position.set(0, .02, .4);
+  darkG.add(darkGate);
+
+  const ghostMat = new THREE.MeshBasicMaterial({ color: 0x8fffe0 });
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2;
+    const x = Math.sin(a) * 2.4;
+    const z = Math.cos(a) * 2.0 - .2;
+    const y = 1.1 + (i % 3) * .7;
+    const ghost = mesh(new THREE.SphereGeometry(.07, 6, 6), ghostMat, x, y, z);
+    ghost.raycast = () => {};
+    darkG.add(ghost);
+    floaters.push({ obj: ghost, baseY: y, amp: .18 + (i % 2) * .1, speed: .7 + i * .07, phase: i * 1.1 });
+    const gl = glowSprite(0x6fffd0, 1.4, 1.4, .5);
+    gl.position.set(x, y, z);
+    darkG.add(gl);
+    floaters.push({ obj: gl, baseY: y, amp: .18 + (i % 2) * .1, speed: .7 + i * .07, phase: i * 1.1 });
+  }
+  const redGlow = glowSprite(0xff5a4a, 8, 6, .25);
+  redGlow.position.set(0, 1.6, 0);
+  darkG.add(redGlow);
+
+  // 凡界基层
+  const villageG = new THREE.Group();
+  villageG.userData.palaceName = '凡界基层';
+  villageG.position.set(-5.4, baseY, -4.9);
+  g.add(villageG);
+  const houses = [
+    [-1.8, .4, .9, .4], [-.6, 1.4, .85, -.3], [.9, .7, 1.0, .15], [1.9, -.6, .8, -.5],
+    [-1.2, -1.4, .9, .2], [.4, -1.6, .8, .6], [-2.1, -1.0, .75, .3]
+  ];
+  houses.forEach(([x, z, s, ry]) => {
+    const h = createHouse(s);
+    h.position.set(x, .02, z);
+    h.rotation.y = ry;
+    villageG.add(h);
+  });
+  const townPav = createPavilion({
+    w: 1.15, h: 1.15, roofH: .82, roofMat: M.goldRoof, bodyMat: M.marble,
+    detailed: false, columnMat: M.redColumn
+  });
+  townPav.position.set(2.3, .02, 1.6);
+  villageG.add(townPav);
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2 + .5;
+    const gl = glowSprite(0xffc27a, 1.9, 1.9, .45);
+    gl.position.set(Math.cos(a) * 2.1, .8, Math.sin(a) * 1.7);
+    villageG.add(gl);
+  }
+
+  // 底部云海
+  addCloud(g, 0x6fa7a0, 38, 10, .13, 0, -4.8, 0, { speed: .05, amp: 2.6, phase: .3 });
+  addCloud(g, 0x7a8fc9, 28, 8, .08, -2, -5.6, 4, { speed: .035, amp: 1.8, phase: 1.7 });
+  addCloud(g, 0x5f9c91, 24, 7, .08, 4, -5.2, -5, { speed: .04, amp: 1.6, phase: 2.9 });
+  addCloud(g, 0x62b7a1, 24, 7, .08, -5, -4.4, -6, { speed: .045, amp: 1.5, phase: 4.3 });
+  addCloud(g, 0x7e93cf, 22, 6, .09, 6, -3.8, 6, { speed: .04, amp: 1.8, phase: 5.1 });
+  addCloud(g, 0xbfe8d8, 16, 4.5, .13, -8.5, -1.6, 8.0, { speed: .05, amp: 1.8, phase: .9 });
+  addCloud(g, 0xcfeee2, 17, 4.5, .12, 8.5, -1.8, 7.8, { speed: .045, amp: 1.6, phase: 2.5 });
+  addCloud(g, 0xa5d9c9, 22, 5, .1, 0, -3.6, 4.5, { speed: .04, amp: 2.0, phase: 4.2 });
+
+  return g;
+}
+
+/* ============================================================
+   选择指示环
+   ============================================================ */
+function createSelectRing(radius, y, color) {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+
+  const flat = new THREE.Mesh(new THREE.RingGeometry(radius - .14, radius, 160), mat);
+  flat.rotation.x = -Math.PI / 2;
+  flat.raycast = () => {};
+  group.add(flat);
+
+  const torus = new THREE.Mesh(new THREE.TorusGeometry(radius, .032, 6, 180), mat);
+  torus.rotation.x = Math.PI / 2;
+  torus.raycast = () => {};
+  group.add(torus);
+
+  const tokens = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.075, 0), mat, 32);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 32; i++) {
+    const a = i / 32 * Math.PI * 2;
+    dummy.position.set(Math.sin(a) * radius, 0, Math.cos(a) * radius);
+    dummy.rotation.y = a;
+    dummy.updateMatrix();
+    tokens.setMatrixAt(i, dummy.matrix);
+  }
+  tokens.instanceMatrix.needsUpdate = true;
+  tokens.raycast = () => {};
+  group.add(tokens);
+
+  group.position.y = y;
+  group.visible = false;
+  return { group, mat };
+}
+
+/* ============================================================
+   其他场景元素
+   ============================================================ */
+function createStars() {
+  const count = 2600;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const palette = [new THREE.Color(0xcdd6ff), new THREE.Color(0xfff0cc), new THREE.Color(0xb7c9ff), new THREE.Color(0xffffff)];
+
+  for (let i = 0; i < count; i++) {
+    const r = 120 + Math.random() * 170;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.cos(phi);
+    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    const c = palette[Math.floor(Math.random() * palette.length)];
+    const b = .55 + Math.random() * .45;
+    colors[i * 3] = c.r * b;
+    colors[i * 3 + 1] = c.g * b;
+    colors[i * 3 + 2] = c.b * b;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const mat = new THREE.PointsMaterial({
+    size: .95, map: softTex, transparent: true, opacity: .95, vertexColors: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+  });
+  const points = new THREE.Points(geo, mat);
+  points.raycast = () => {};
+  scene.add(points);
+
+  const bCount = 130;
+  const bp = new Float32Array(bCount * 3);
+  const bc = new Float32Array(bCount * 3);
+  const bPalette = [new THREE.Color(0xffe6a8), new THREE.Color(0xbfe0ff), new THREE.Color(0xffffff), new THREE.Color(0xd9c0ff)];
+  for (let i = 0; i < bCount; i++) {
+    const r = 130 + Math.random() * 160;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    bp[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    bp[i * 3 + 1] = r * Math.cos(phi);
+    bp[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    const c = bPalette[Math.floor(Math.random() * bPalette.length)];
+    bc[i * 3] = c.r;
+    bc[i * 3 + 1] = c.g;
+    bc[i * 3 + 2] = c.b;
+  }
+  const bGeo = new THREE.BufferGeometry();
+  bGeo.setAttribute('position', new THREE.BufferAttribute(bp, 3));
+  bGeo.setAttribute('color', new THREE.BufferAttribute(bc, 3));
+  starBrightMat = new THREE.PointsMaterial({
+    size: 2.4, map: softTex, transparent: true, opacity: .85, vertexColors: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+  });
+  const bPoints = new THREE.Points(bGeo, starBrightMat);
+  bPoints.raycast = () => {};
+  scene.add(bPoints);
+}
+
+function createMotes() {
+  const count = 480;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const c1 = new THREE.Color(0xffdf9d);
+  const c2 = new THREE.Color(0x8bd5ff);
+  const motes = [];
+
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 5 + Math.random() * 27;
+    const y = -24 + Math.random() * 86;
+    positions[i * 3] = Math.cos(a) * r;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = Math.sin(a) * r;
+    const c = c1.clone().lerp(c2, Math.random());
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+    motes.push({
+      a, r, y, speed: .2 + Math.random() * .9, phase: Math.random() * 6.28,
+      spin: (Math.random() - .5) * .18
+    });
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const mat = new THREE.PointsMaterial({
+    size: .58, map: softTex, transparent: true, opacity: .92, vertexColors: true,
+    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+  });
+  const points = new THREE.Points(geo, mat);
+  points.raycast = () => {};
+  scene.add(points);
+  motesState = { points, positions, attr: geo.getAttribute('position'), motes };
+}
+
+function createPetals() {
+  const count = 160;
+  const positions = new Float32Array(count * 3);
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 6 + Math.random() * 34;
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    const y = -24 + Math.random() * 86;
+    positions[i * 3] = x;
+    positions[i * 3 + 1] = y;
+    positions[i * 3 + 2] = z;
+    items.push({
+      x, z, y,
+      speed: .4 + Math.random() * .8,
+      phase: Math.random() * 6.28,
+      amp: .6 + Math.random() * 1.5
+    });
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const mat = new THREE.PointsMaterial({
+    map: petalTex, size: .85, transparent: true, opacity: .85, depthWrite: false,
+    sizeAttenuation: true, alphaTest: .015
+  });
+  const points = new THREE.Points(geo, mat);
+  points.raycast = () => {};
+  scene.add(points);
+  petalState = { positions, attr: geo.getAttribute('position'), items };
+}
+
+function createCrane() {
+  const g = new THREE.Group();
+  const white = new THREE.MeshStandardMaterial({
+    color: 0xf4f1e8, roughness: .65, metalness: .05, emissive: 0x55534e,
+    emissiveIntensity: .3, side: THREE.DoubleSide
+  });
+  const red = new THREE.MeshStandardMaterial({
+    color: 0xc43a2c, roughness: .6, emissive: 0x3a0805, emissiveIntensity: .5
+  });
+  const body = mesh(new THREE.SphereGeometry(.18, 10, 8), white, 0, 0, 0);
+  body.scale.set(.85, .7, 2.4);
+  g.add(body);
+  const neck = mesh(new THREE.CylinderGeometry(.03, .055, .62, 6), white, 0, .12, .42);
+  neck.rotation.x = 1.05;
+  g.add(neck);
+  g.add(mesh(new THREE.SphereGeometry(.075, 8, 8), white, 0, .22, .7));
+  g.add(mesh(new THREE.SphereGeometry(.032, 8, 8), red, 0, .28, .69));
+  const beak = mesh(new THREE.ConeGeometry(.035, .22, 6), M.gold, 0, .2, .86);
+  beak.rotation.x = Math.PI / 2;
+  g.add(beak);
+  const tail = mesh(new THREE.ConeGeometry(.08, .38, 6), white, 0, .02, -.48);
+  tail.rotation.x = -Math.PI / 2;
+  g.add(tail);
+
+  const shape = new THREE.Shape();
+  shape.moveTo(.06, .24);
+  shape.lineTo(.98, -.02);
+  shape.lineTo(.62, -.32);
+  shape.lineTo(.18, -.16);
+  shape.closePath();
+  const wingGeo = new THREE.ShapeGeometry(shape);
+  wingGeo.rotateX(-Math.PI / 2);
+
+  const wingR = new THREE.Group();
+  wingR.position.set(.07, .08, .04);
+  wingR.add(new THREE.Mesh(wingGeo, white));
+  g.add(wingR);
+
+  const wingL = new THREE.Group();
+  wingL.position.set(-.07, .08, .04);
+  const wmL = new THREE.Mesh(wingGeo, white);
+  wmL.scale.x = -1;
+  wingL.add(wmL);
+  g.add(wingL);
+
+  g.scale.setScalar(.58);
+  return { group: g, wingL, wingR };
+}
+
+function createCranes() {
+  const defs = [
+    { r: 17.5, y: 60.0, speed: .11, phase: .3 },
+    { r: 21.5, y: 52.5, speed: .09, phase: 2.2 },
+    { r: 15.8, y: 36.0, speed: .12, phase: 4.1 },
+    { r: 26.0, y: 32.0, speed: .075, phase: 5.4 },
+    { r: 28.6, y: 15.0, speed: .08, phase: 1.2 }
+  ];
+  craneState = defs.map((d) => {
+    const c = createCrane();
+    c.group.position.set(Math.sin(d.phase) * d.r, d.y, Math.cos(d.phase) * d.r);
+    scene.add(c.group);
+    return {
+      ...c, ...d, angle: d.phase,
+      flap: 4.5 + Math.random() * 2,
+      wingPhase: Math.random() * 6.28
+    };
+  });
+}
+
+function buildAtmosphere() {
+  const clouds = [
+    // 底部云海
+    [0x6f88c9, 70, 18, .15, 0, -22, -6, .02, 4, .2],
+    [0x5f9bb0, 56, 15, .12, -28, -21, 4, .026, 3, 1.3],
+    [0x7a7fc9, 58, 15, .11, 28, -22, -6, .024, 3, 2.4],
+    [0x5b7db8, 50, 13, .1, 10, -19, 10, .028, 2.4, .8],
+    [0x8a7cc9, 46, 12, .1, -14, -18, -10, .022, 2.2, 2.8],
+    [0x7fa6c9, 60, 16, .08, 0, -24, 4, .018, 3.6, 3.2],
+    // 中层环绕
+    [0x7f9de0, 46, 12, .09, 18, -6, 8, .03, 2.5, .5],
+    [0x8396da, 44, 12, .09, -20, 3, -6, .028, 2.2, 1.9],
+    [0x8c83d6, 40, 10, .09, -12, 14, 10, .028, 2, 2.6],
+    [0x7fa7da, 38, 10, .08, 16, 18, -8, .028, 2, 1.1],
+    [0xffd08a, 36, 9, .09, 6, 24, 6, .02, 1.6, .3],
+    [0xffd9a0, 32, 8, .09, -6, 33, -8, .022, 1.4, 1.6],
+    [0xcbb6ff, 38, 9, .08, -15, 30, 6, .022, 1.8, 2.2],
+    [0xffce8f, 30, 8, .08, 10, 38, 4, .018, 1.4, .9],
+    [0xa9d6ff, 34, 9, .06, -20, 22, 4, .02, 1.7, 3.0],
+    [0x9f8be0, 30, 8, .06, 22, 30, 2, .02, 1.5, 4.2]
+  ];
+  for (const [color, sx, sy, opacity, x, y, z, speed, amp, phase] of clouds) {
+    addCloud(scene, color, sx * 1.35, sy * 1.35, opacity, x * 1.35, y * 1.45 + 3, z * 1.35, { speed, amp: amp * 1.35, phase });
+  }
+
+  // 远处的仙光与星云
+  const glows = [
+    [0x6d5bd0, 78, 78, .07, -32, 22, -34],
+    [0x2d8fbb, 68, 68, .06, 36, 8, -30],
+    [0xffcf88, 62, 62, .07, 0, 41, -26],
+    [0x4b7ec9, 58, 58, .055, -8, -18, -28]
+  ];
+  for (const [color, sx, sy, opacity, x, y, z] of glows) {
+    const g = glowSprite(color, sx * 1.35, sy * 1.35, opacity);
+    g.position.set(x * 1.35, y * 1.45 + 3, z * 1.35);
+    scene.add(g);
+  }
+
+  // 天地之间的柔和光幕
+  const veils = [
+    [0xffe2a8, 26, 74, .045, 0, 26, 0],
+    [0x8ab8ff, 48, 42, .035, 0, 18, -4],
+    [0xbfd8ff, 5, 48, .032, -10, 22, -8],
+    [0xffdf9f, 5, 46, .032, 11, 22, 3],
+    [0xcdb8ff, 4.5, 44, .028, 4, 24, 12]
+  ];
+  for (const [color, sx, sy, opacity, x, y, z] of veils) {
+    const g = glowSprite(color, sx * 1.35, sy * 1.35, opacity);
+    g.position.set(x * 1.35, y * 1.35 + 6, z * 1.35);
+    scene.add(g);
+  }
+
+  // 跟随镜头的远处云幕（始终位于天界之后）
+  const cameraClouds = [
+    [0x6f5bc9, 130, 42, .16, -75, 38, -170, .055, 5, .2],
+    [0x4f86c6, 120, 38, .15, 78, -12, -175, .05, 4, 1.4],
+    [0xffd8a0, 140, 40, .12, 0, 58, -185, .04, 4.5, 2.6],
+    [0x7f6fd0, 110, 34, .12, -60, -45, -170, .045, 3.5, 3.7],
+    [0x75b8d9, 100, 32, .11, 55, 45, -180, .04, 4, 4.9],
+    [0x9ec4ff, 150, 36, .11, 0, 14, -185, .035, 5, 1.1],
+    [0x6f9bd0, 180, 54, .15, 0, -62, -175, .03, 6, 3.0],
+    [0xffe0ae, 150, 46, .1, 0, 66, -190, .035, 5, 5.5]
+  ];
+  for (const [color, sx, sy, opacity, x, y, z, speed, amp, phase] of cameraClouds) {
+    addCloud(camera, color, sx * 2.0, sy * 2.0, opacity, x * 2.0, y * 2.0, z * 2.0, { speed, amp: amp * 2.0, phase });
+  }
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+function initScene() {
+  const w = dom.canvasWrap.clientWidth;
+  const h = dom.canvasWrap.clientHeight;
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  dom.canvasWrap.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(42, w / h, .1, 800);
+  scene.add(camera);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = .07;
+  controls.rotateSpeed = .55;
+  controls.zoomSpeed = .75;
+  controls.panSpeed = .6;
+  controls.minDistance = 8;
+  controls.maxDistance = 280;
+  controls.minPolarAngle = .12;
+  controls.maxPolarAngle = Math.PI * .86;
+  controls.autoRotateSpeed = .5;
+  controls.screenSpacePanning = true;
+
+  labelRenderer = new CSS2DRenderer();
+  labelRenderer.setSize(w, h);
+  labelRenderer.domElement.style.position = 'absolute';
+  labelRenderer.domElement.style.top = '0';
+  labelRenderer.domElement.style.left = '0';
+  labelRenderer.domElement.style.pointerEvents = 'none';
+  dom.labelLayer.appendChild(labelRenderer.domElement);
+
+  // 灯光
+  scene.add(new THREE.HemisphereLight(0x9fb4ff, 0x1a1420, 1.15));
+  const key = new THREE.DirectionalLight(0xfff1d0, 2.35);
+  key.position.set(18, 34, 26);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0x7ea7ff, 1.0);
+  fill.position.set(-20, 10, -18);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffd58a, .75);
+  rim.position.set(-10, 24, 30);
+  scene.add(rim);
+
+  const pointLights = [
+    [0, 59, 0, 0xffdfa0, 150, 58],
+    [0, 44.5, 0, 0xb9a7f0, 110, 48],
+    [0, 25, 0, 0x7cc4e8, 160, 65],
+    [0, 12, 8, 0xffc27a, 230, 75],
+    [0, -17, 0, 0x7be0b5, 120, 52]
+  ];
+  for (const [x, y, z, color, intensity, distance] of pointLights) {
+    const l = new THREE.PointLight(color, intensity, distance, 2);
+    l.position.set(x, y, z);
+    scene.add(l);
+  }
+
+  softTex = makeSoftTexture();
+  cloudTex = makeCloudTexture();
+  petalTex = makePetalTexture();
+  roofTex = makeRoofTileTexture();
+  windowTex = makeWindowTexture();
+  doorTex = makeDoorTexture();
+  makeMaterials();
+
+  // 五层
+  const builders = [buildDaluo, buildSifan, buildSanjie, buildTianting, buildXiajie];
+  const ys = [Y.l0, Y.l1, Y.l2, Y.l3, Y.l4];
+  layerGroups = builders.map((fn, i) => {
+    const g = fn();
+    g.position.y = ys[i];
+    g.scale.setScalar(1.3);
+    g.userData.layerIndex = i;
+    scene.add(g);
+    return g;
+  });
+
+  // 选择环
+  LAYERS.forEach((layer, i) => {
+    const ring = createSelectRing(layer.ring.r, layer.ring.y, layer.accent);
+    layerGroups[i].add(ring.group);
+    ringRefs.push(ring);
+  });
+
+  // 三维标签
+  labelEls = LAYERS.map((layer, i) => {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'label3d';
+    el.style.setProperty('--accent', layer.accent);
+    el.textContent = `${layer.code} · ${layer.name}`;
+    el.setAttribute('aria-label', `${layer.code} ${layer.name}`);
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectLayer(i);
+    });
+    const obj = new CSS2DObject(el);
+    obj.position.set(...layer.labelPos);
+    scene.add(obj);
+    return el;
+  });
+
+  createStars();
+  createMotes();
+  createPetals();
+  createCranes();
+  buildAtmosphere();
+
+  // 贯穿天地的光柱
+  const spineMat = new THREE.MeshBasicMaterial({
+    color: 0xffd88a, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const spine = mesh(new THREE.CylinderGeometry(.06, .06, 96, 6, 1, true), spineMat, 0, 22, 0);
+  spine.raycast = () => {};
+  scene.add(spine);
+
+  // 层级间的光晕
+  const auraList = [
+    [0, 62, 0, 0xffdfa0, 36, 12, .1],
+    [0, 27, 0, 0x7cc4e8, 40, 17, .08],
+    [0, 10, 2, 0xffb779, 46, 16, .08],
+    [0, -18, 0, 0x7be0b5, 36, 14, .08]
+  ];
+  for (const [x, y, z, color, sx, sy, opacity] of auraList) {
+    const g = glowSprite(color, sx, sy, opacity);
+    g.position.set(x, y, z);
+    scene.add(g);
+  }
+
+
+  setInitialView();
+  onResize();
+}
+
+function viewPose(view, aspect) {
+  const target = new THREE.Vector3(...view.target);
+  const pos = new THREE.Vector3(...view.pos);
+  if (view.fitRadius) {
+    const dir = pos.clone().sub(target).normalize();
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = view.fitRadius / (tanHalf * Math.max(.5, aspect));
+    return { target, pos: target.clone().add(dir.multiplyScalar(dist)) };
+  }
+  const isOverview = view === VIEWS.overview;
+  let factor = isOverview ? 1 : (aspect < 1.15 ? Math.min(1.95, 1.15 / Math.max(.42, aspect)) : 1);
+  if (isOverview) {
+    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const halfWidth = pos.distanceTo(target) * tanHalf * aspect;
+    factor = Math.max(1, 44.5 / Math.max(1, halfWidth));
+  }
+  const offset = pos.clone().sub(target).multiplyScalar(factor);
+  return { target, pos: target.clone().add(offset) };
+}
+
+function setInitialView() {
+  const pose = viewPose(VIEWS.overview, camera.aspect);
+  camera.position.copy(pose.pos);
+  controls.target.copy(pose.target);
+  controls.update();
+}
+
+function onResize() {
+  if (!renderer) return;
+  const w = dom.canvasWrap.clientWidth;
+  const h = dom.canvasWrap.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  labelRenderer.setSize(w, h);
+}
+
+/* ============================================================
+   相机动画 / 交互
+   ============================================================ */
+function cancelTween() {
+  if (camTween) {
+    camTween = null;
+    if (autoRotateOn) controls.autoRotate = true;
+  }
+}
+
+function flyTo(view, duration = 1100) {
+  const pose = viewPose(view, camera.aspect);
+  cancelTween();
+  camTween = {
+    fromPos: camera.position.clone(),
+    toPos: pose.pos,
+    fromTarget: controls.target.clone(),
+    toTarget: pose.target,
+    start: performance.now(),
+    duration
+  };
+  if (autoRotateOn) controls.autoRotate = false;
+}
+
+function raycastLayer(clientX, clientY) {
+  if (!renderer || !layerGroups.length) return null;
+  const rect = renderer.domElement.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const pointer = new THREE.Vector2(
+    ((clientX - rect.left) / rect.width) * 2 - 1,
+    -((clientY - rect.top) / rect.height) * 2 + 1
+  );
+  const raycaster = new THREE.Raycaster();
+  raycaster.setFromCamera(pointer, camera);
+  const targets = layerGroups.filter((g) => g.visible);
+  const hits = raycaster.intersectObjects(targets, true);
+  for (const hit of hits) {
+    let o = hit.object;
+    let layer = null;
+    let name = null;
+    while (o) {
+      if (o.userData) {
+        if (layer === null && o.userData.layerIndex !== undefined) layer = o.userData.layerIndex;
+        if (name === null && o.userData.palaceName) name = o.userData.palaceName;
+      }
+      o = o.parent;
+    }
+    if (layer !== null) return { layer, name };
+  }
+  return null;
+}
+
+function onPointerDown(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) {
+    cancelTween();
+    return;
+  }
+  cancelTween();
+  if (e.pointerType === 'mouse') renderer.domElement.style.cursor = 'grabbing';
+  pointerDownInfo = {
+    x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId
+  };
+  dom.tooltip.style.opacity = '0';
+}
+
+function onPointerUp(e) {
+  if (e.pointerType === 'mouse') renderer.domElement.style.cursor = 'grab';
+  if (!pointerDownInfo || e.pointerId !== pointerDownInfo.id) return;
+  const dx = e.clientX - pointerDownInfo.x;
+  const dy = e.clientY - pointerDownInfo.y;
+  const moved = Math.hypot(dx, dy);
+  const dt = performance.now() - pointerDownInfo.t;
+  pointerDownInfo = null;
+  if (moved < 6 && dt < 800) {
+    const hit = raycastLayer(e.clientX, e.clientY);
+    if (hit) selectLayer(hit.layer);
+  }
+}
+
+function onPointerMove(e) {
+  if (e.pointerType === 'touch') return;
+  if (pointerDownInfo) return;
+  lastMove = { x: e.clientX, y: e.clientY };
+  if (!hoverRaf) {
+    hoverRaf = requestAnimationFrame(() => {
+      hoverRaf = 0;
+      if (!lastMove || pointerDownInfo) return;
+      const hit = raycastLayer(lastMove.x, lastMove.y);
+      renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+      if (hit) {
+        const rect = dom.stage.getBoundingClientRect();
+        dom.tooltip.textContent = hit.name ? `${hit.name} · ${LAYERS[hit.layer].name}` : `${LAYERS[hit.layer].code} · ${LAYERS[hit.layer].name}`;
+        dom.tooltip.style.left = `${lastMove.x - rect.left}px`;
+        dom.tooltip.style.top = `${lastMove.y - rect.top}px`;
+        dom.tooltip.style.opacity = '1';
+      } else {
+        dom.tooltip.style.opacity = '0';
+      }
+    });
+  }
+}
+
+function onPointerLeave() {
+  lastMove = null;
+  dom.tooltip.style.opacity = '0';
+  if (renderer) renderer.domElement.style.cursor = 'grab';
+}
+
+function setupInteractions() {
+  const el = renderer.domElement;
+  el.style.cursor = 'grab';
+  el.addEventListener('pointerdown', onPointerDown);
+  el.addEventListener('pointerup', onPointerUp);
+  el.addEventListener('pointercancel', () => {
+    pointerDownInfo = null;
+    el.style.cursor = 'grab';
+  });
+  el.addEventListener('pointermove', onPointerMove);
+  el.addEventListener('pointerleave', onPointerLeave);
+  el.addEventListener('wheel', cancelTween, { passive: true });
+  controls.addEventListener('start', cancelTween);
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(dom.stage);
+}
+
+/* ============================================================
+   UI / 面板
+   ============================================================ */
+function initUI() {
+  LAYERS.forEach((layer, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'layer-btn';
+    btn.dataset.layer = String(i);
+    btn.innerHTML = `<span class="idx">${layer.code}</span><span class="nm">${layer.name}</span>`;
+    btn.addEventListener('click', () => selectLayer(i));
+    dom.nav.appendChild(btn);
+  });
+
+  dom.panelBody.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-layer]');
+    if (row) selectLayer(Number(row.dataset.layer));
+  });
+
+  dom.btnOverview.addEventListener('click', () => showOverview());
+  dom.btnPanUp.addEventListener('click', () => panView(1));
+  dom.btnPanDown.addEventListener('click', () => panView(-1));
+  dom.btnZoomIn.addEventListener('click', () => zoomView(.8));
+  dom.btnZoomOut.addEventListener('click', () => zoomView(1.22));
+
+  dom.btnRotate.addEventListener('click', () => {
+    autoRotateOn = !autoRotateOn;
+    controls.autoRotate = autoRotateOn;
+    dom.btnRotate.classList.toggle('on', autoRotateOn);
+    dom.btnRotate.textContent = autoRotateOn ? '停止旋转' : '自动旋转';
+    if (autoRotateOn) cancelTween();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') showOverview();
+    else if (/^[1-5]$/.test(e.key)) selectLayer(Number(e.key) - 1);
+    else if (e.key === 'ArrowUp') { e.preventDefault(); panView(1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); panView(-1); }
+    else if (e.key === '+' || e.key === '=') zoomView(.8);
+    else if (e.key === '-' || e.key === '_') zoomView(1.22);
+  });
+}
+
+function updateNav() {
+  dom.nav.querySelectorAll('.layer-btn').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.layer) === selectedLayer);
+  });
+}
+
+function updateLabels() {
+  dom.labelLayer.classList.toggle('focus', selectedLayer !== null);
+  labelEls.forEach((el, i) => el.classList.toggle('active', selectedLayer === i));
+}
+
+function showRing(index) {
+  layerGroups.forEach((g, i) => {
+    g.visible = index === null || i === index;
+  });
+  ringRefs.forEach((r, i) => {
+    r.group.visible = i === index;
+    if (i !== index) r.mat.opacity = 0;
+  });
+}
+
+function renderOverview() {
+  selectedLayer = null;
+  dom.panel.style.setProperty('--accent', '#e8c97a');
+  dom.panelEyebrow.textContent = '天界总览';
+  dom.panelTitle.textContent = '道教三十六天';
+  dom.panelSubtitle.textContent = '大罗 · 四梵 · 三界 · 天庭 · 三界下辖属地';
+  dom.panelBody.innerHTML = `
+    <p class="ov-intro">道教宇宙观中的天界层级：大罗天为无上本源，三清圣境居其中；其下四梵天、三界二十八天、凌霄天庭，以及诸天外围与三界属地。</p>
+    <div class="ov-formula">大罗天 1 + 三清圣境 3 + 四梵天 4 + 三界二十八天 28 = 三十六天</div>
+    ${LAYERS.map((layer, i) => `
+      <button class="ov-row" type="button" data-layer="${i}">
+        <span class="ov-l">
+          <span class="ov-code">${layer.code}</span>
+          <span class="ov-name">${layer.name}</span>
+          <span class="ov-blurb">${layer.blurb}</span>
+        </span>
+        <span class="ov-arrow">→</span>
+      </button>`).join('')}
+    <p class="ov-hint">悬停建筑可看名称；点击左侧层级、建筑或标签查看说明；右下角箭头可上下移动视角，＋ / － 缩放。</p>
+  `;
+  updateNav();
+  updateLabels();
+  showRing(null);
+  dom.panelBody.scrollTop = 0;
+}
+
+function renderLayer(index) {
+  const layer = LAYERS[index];
+  selectedLayer = index;
+  dom.panel.style.setProperty('--accent', layer.accent);
+  dom.panelEyebrow.textContent = layer.code;
+  dom.panelTitle.textContent = layer.title;
+  dom.panelSubtitle.textContent = layer.subtitle;
+
+  const intro = layer.desc ? `<p class="ov-intro">${layer.desc}</p>` : '';
+  const sections = layer.sections.map((sec) => {
+    let html = `<section class="psec"><h3>${sec.title}</h3>`;
+    if (sec.note) html += `<p class="note">${sec.note}</p>`;
+    if (sec.chips) {
+      html += `<div class="chips">${sec.chips.map((c) => `<span class="chip">${c}</span>`).join('')}</div>`;
+    }
+    if (sec.items) {
+      html += sec.items.map((it) => {
+        return `<div class="item"><div class="iname">${it.name}</div>${it.desc ? `<div class="idesc">${it.desc}</div>` : ''}</div>`;
+      }).join('');
+    }
+    html += '</section>';
+    return html;
+  }).join('');
+
+  dom.panelBody.innerHTML = intro + sections;
+  dom.panelBody.scrollTop = 0;
+  updateNav();
+  updateLabels();
+  showRing(index);
+}
+
+function selectLayer(index) {
+  if (index < 0 || index >= LAYERS.length) return;
+  renderLayer(index);
+  dom.tooltip.style.opacity = '0';
+  flyTo(VIEWS[index]);
+}
+
+function showOverview() {
+  renderOverview();
+  flyTo(VIEWS.overview);
+}
+
+function panView(direction) {
+  cancelTween();
+  const step = 2.6;
+  camera.position.y += direction * step;
+  controls.target.y += direction * step;
+  controls.update();
+}
+
+function zoomView(factor) {
+  cancelTween();
+  const offset = camera.position.clone().sub(controls.target);
+  const len = THREE.MathUtils.clamp(offset.length() * factor, controls.minDistance, controls.maxDistance);
+  camera.position.copy(controls.target).add(offset.setLength(len));
+  controls.update();
+}
+
+/* ============================================================
+   动画循环
+   ============================================================ */
+function animate(now = performance.now()) {
+  requestAnimationFrame(animate);
+  if (!lastFrame) lastFrame = now;
+  const dt = Math.min((now - lastFrame) / 1000, .05);
+  lastFrame = now;
+  elapsed += dt;
+
+  if (camTween) {
+    const k = Math.min(1, (performance.now() - camTween.start) / camTween.duration);
+    const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(camTween.fromPos, camTween.toPos, e);
+    controls.target.lerpVectors(camTween.fromTarget, camTween.toTarget, e);
+    if (k >= 1) {
+      camTween = null;
+      if (autoRotateOn) controls.autoRotate = true;
+    }
+  }
+
+  controls.update();
+
+  for (const s of spinners) {
+    s.obj.rotation[s.axis] += s.speed * dt;
+  }
+
+  for (const f of floaters) {
+    f.obj.position.y = f.baseY + Math.sin(elapsed * f.speed + f.phase) * f.amp;
+  }
+
+  if (selectedLayer !== null) {
+    const r = ringRefs[selectedLayer];
+    if (r && r.group.visible) {
+      r.mat.opacity = .36 + Math.sin(elapsed * 2.7) * .1;
+      r.group.rotation.y += dt * .18;
+    }
+  }
+
+  for (const c of cloudDrifts) {
+    c.sprite.position.x = c.baseX + Math.sin(elapsed * c.speed + c.phase) * c.amp;
+    c.sprite.position.y = c.baseY + Math.sin(elapsed * c.speed * .7 + c.phase) * .3;
+  }
+
+  if (motesState) {
+    const arr = motesState.positions;
+    const ms = motesState.motes;
+    for (let i = 0; i < ms.length; i++) {
+      const m = ms[i];
+      m.y += m.speed * dt;
+      if (m.y > 62) {
+        m.y = -24;
+        m.r = 5 + Math.random() * 27;
+      }
+      const a = m.a + elapsed * m.spin;
+      arr[i * 3] = Math.cos(a) * m.r + Math.sin(elapsed * .4 + m.phase) * .5;
+      arr[i * 3 + 1] = m.y;
+      arr[i * 3 + 2] = Math.sin(a) * m.r;
+    }
+    motesState.attr.needsUpdate = true;
+  }
+
+  if (starBrightMat) {
+    starBrightMat.opacity = .68 + Math.sin(elapsed * 1.6) * .16;
+  }
+
+  if (petalState) {
+    const arr = petalState.positions;
+    const items = petalState.items;
+    for (let i = 0; i < items.length; i++) {
+      const p = items[i];
+      p.y -= p.speed * dt;
+      if (p.y < -24) {
+        p.y = 62;
+        p.x = (Math.random() * 2 - 1) * 40;
+        p.z = (Math.random() * 2 - 1) * 40;
+      }
+      arr[i * 3] = p.x + Math.sin(elapsed * .5 + p.phase) * p.amp;
+      arr[i * 3 + 1] = p.y;
+      arr[i * 3 + 2] = p.z + Math.cos(elapsed * .35 + p.phase) * p.amp * .7;
+    }
+    petalState.attr.needsUpdate = true;
+  }
+
+  if (craneState) {
+    for (const c of craneState) {
+      c.angle += c.speed * dt;
+      c.group.position.x = Math.sin(c.angle) * c.r;
+      c.group.position.z = Math.cos(c.angle) * c.r;
+      c.group.position.y = c.y + Math.sin(elapsed * .5 + c.phase) * 1.1;
+      c.group.rotation.y = c.angle + Math.PI / 2;
+      const flap = Math.sin(elapsed * c.flap + c.wingPhase) * .42;
+      c.wingR.rotation.z = .16 + flap;
+      c.wingL.rotation.z = -.16 - flap;
+    }
+  }
+
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
+function boot() {
+  try {
+    initScene();
+    setupInteractions();
+    initUI();
+    renderOverview();
+    initialized = true;
+    animate();
+    requestAnimationFrame(() => {
+      dom.loader.classList.add('done');
+      setTimeout(() => { dom.loader.style.display = 'none'; }, 900);
+    });
+  } catch (err) {
+    console.error(err);
+    dom.loader.innerHTML = `<p style="letter-spacing:1px;font-size:14px;color:#e8c97a">天界构筑失败：${String(err && err.message || err)}</p>`;
+  }
+}
+
+boot();
