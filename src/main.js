@@ -507,51 +507,86 @@ function makeDoorTexture() {
 function doorMaterial(color = 0xffc36b) {
   const key = color || 0xffffff;
   if (!doorMatCache.has(key)) {
-    doorMatCache.set(key, new THREE.MeshBasicMaterial({ map: doorTex, color: key }));
+    doorMatCache.set(key, new THREE.MeshStandardMaterial({ map: doorTex, emissiveMap: doorTex, emissive: 0xffffff, emissiveIntensity: .28, color: key, roughness: .45, metalness: .12 }));
   }
   return doorMatCache.get(key);
 }
 
 function plaqueMaterial(text) {
   if (!plaqueMatCache.has(text)) {
-    plaqueMatCache.set(text, new THREE.MeshBasicMaterial({ map: makePlaqueTexture(text), transparent: true }));
+    const tex = makePlaqueTexture(text);
+    plaqueMatCache.set(text, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .32, transparent: true, roughness: .45, metalness: .2 }));
   }
   return plaqueMatCache.get(text);
 }
 
+function makeEnvironmentTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#fff2d2');
+  g.addColorStop(.18, '#c99d64');
+  g.addColorStop(.42, '#34436f');
+  g.addColorStop(.68, '#0b1226');
+  g.addColorStop(1, '#03050c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 1024, 512);
+  const glow = (x, y, r, c0, c1) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, c0);
+    rg.addColorStop(.35, c1);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, 1024, 512);
+  };
+  glow(240, 70, 280, 'rgba(255,244,208,.95)', 'rgba(255,200,120,.45)');
+  glow(120, 330, 280, 'rgba(90,180,255,.38)', 'rgba(60,120,220,.13)');
+  glow(820, 220, 340, 'rgba(180,120,255,.38)', 'rgba(110,70,200,.12)');
+  glow(560, 430, 300, 'rgba(255,170,90,.18)', 'rgba(255,120,50,.06)');
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeMaterials() {
   const std = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .15, ...opts });
-  const roofOpts = (color, opts = {}) => ({ color, roughness: .36, metalness: .55, map: roofTex, side: THREE.DoubleSide, ...opts });
+  const phys = (color, opts = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .5, metalness: .1, ...opts });
+  const roof = (color, opts = {}) => new THREE.MeshPhysicalMaterial({
+    color, roughness: .28, metalness: .2, map: roofTex, bumpMap: roofTex, bumpScale: .045,
+    clearcoat: .78, clearcoatRoughness: .17, envMapIntensity: 1.15, side: THREE.DoubleSide, ...opts
+  });
   M = {
-    marble: std(0xe9e1cf, { roughness: .62, metalness: .06, map: stoneTex }),
+    marble: std(0xe9e1cf, { roughness: .6, metalness: .06, map: stoneTex }),
     marbleDim: std(0xb9b1a2, { roughness: .7 }),
-    gold: std(0xd7aa52, { roughness: .3, metalness: .85, emissive: 0x51350a, emissiveIntensity: .5 }),
-    goldBright: std(0xffe6a8, { roughness: .25, metalness: .6, emissive: 0xb2771a, emissiveIntensity: 1.25 }),
-    goldRoof: std(0xc28b32, roofOpts(0xc28b32, { emissive: 0x3b2606, emissiveIntensity: .55 })),
-    jadeRoof: std(0x2b8d82, roofOpts(0x2b8d82, { emissive: 0x0a302c, emissiveIntensity: .65 })),
-    violetRoof: std(0x7e6cc9, roofOpts(0x7e6cc9, { emissive: 0x2a1a62, emissiveIntensity: .8 })),
-    cyanRoof: std(0x58a9c8, roofOpts(0x58a9c8, { emissive: 0x0f3348, emissiveIntensity: .7 })),
-    redRoof: std(0x9f3a2c, roofOpts(0x9f3a2c, { emissive: 0x2e0a06, emissiveIntensity: .55 })),
-    orangeRoof: std(0xd47a2c, roofOpts(0xd47a2c, { emissive: 0x3a1c05, emissiveIntensity: .55 })),
-    pinkRoof: std(0xc77a9a, roofOpts(0xc77a9a, { emissive: 0x3a1828, emissiveIntensity: .5 })),
-    blueRoof: std(0x3f6fae, roofOpts(0x3f6fae, { emissive: 0x0b1c3a, emissiveIntensity: .55 })),
-    tealRoof: std(0x2f7f8e, roofOpts(0x2f7f8e, { emissive: 0x08262e, emissiveIntensity: .55 })),
-    lightRoof: std(0xcfeaff, roofOpts(0xcfeaff, { roughness: .25, metalness: .25, emissive: 0x6bb7e0, emissiveIntensity: .95, transparent: true, opacity: .82 })),
+    gold: phys(0xd7aa52, { roughness: .22, metalness: .92, emissive: 0x51350a, emissiveIntensity: .32, clearcoat: .28, clearcoatRoughness: .22, envMapIntensity: 1.3 }),
+    goldBright: phys(0xffe6a8, { roughness: .17, metalness: .8, emissive: 0xb2771a, emissiveIntensity: 1.1, clearcoat: .35, clearcoatRoughness: .18, envMapIntensity: 1.4 }),
+    goldRoof: roof(0xc28b32, { emissive: 0x3b2606, emissiveIntensity: .4 }),
+    jadeRoof: roof(0x2b8d82, { emissive: 0x0a302c, emissiveIntensity: .5 }),
+    violetRoof: roof(0x7e6cc9, { emissive: 0x2a1a62, emissiveIntensity: .55 }),
+    cyanRoof: roof(0x58a9c8, { emissive: 0x0f3348, emissiveIntensity: .5 }),
+    redRoof: roof(0x9f3a2c, { emissive: 0x2e0a06, emissiveIntensity: .4 }),
+    orangeRoof: roof(0xd47a2c, { emissive: 0x3a1c05, emissiveIntensity: .4 }),
+    pinkRoof: roof(0xc77a9a, { emissive: 0x3a1828, emissiveIntensity: .35 }),
+    blueRoof: roof(0x3f6fae, { emissive: 0x0b1c3a, emissiveIntensity: .4 }),
+    tealRoof: roof(0x2f7f8e, { emissive: 0x08262e, emissiveIntensity: .4 }),
+    lightRoof: roof(0xcfeaff, { roughness: .24, metalness: .18, emissive: 0x6bb7e0, emissiveIntensity: .85, transparent: true, opacity: .82, clearcoat: .7 }),
     redWall: std(0x9e352c, { roughness: .56, metalness: .06, map: wallTex }),
     darkRed: std(0x5c1f1a, { roughness: .6, metalness: .06 }),
-    redColumn: std(0xa7382c, { roughness: .42, metalness: .12, emissive: 0x240705, emissiveIntensity: .3 }),
+    redColumn: phys(0xa7382c, { roughness: .36, metalness: .15, clearcoat: .45, clearcoatRoughness: .25, emissive: 0x240705, emissiveIntensity: .25 }),
     darkWall: std(0x1b2030, { roughness: .72, metalness: .08 }),
     rock: std(0x2b2f3c, { roughness: .95, metalness: .02, flatShading: true }),
     rockDark: std(0x161922, { roughness: .95, metalness: .02, flatShading: true }),
     earthTop: std(0x1c352d, { roughness: .9, metalness: .02 }),
-    ghostBody: std(0xbfe5ff, { roughness: .25, metalness: .2, emissive: 0x4c9fd4, emissiveIntensity: .85, transparent: true, opacity: .62 }),
+    ghostBody: phys(0xbfe5ff, { roughness: .22, metalness: .2, emissive: 0x4c9fd4, emissiveIntensity: .8, transparent: true, opacity: .62, clearcoat: .3 }),
     trunk: std(0x3a2a21, { roughness: .9 }),
-    darkRoof: std(0x3a3348, roofOpts(0x3a3348, { roughness: .5, metalness: .4, emissive: 0x1a1030, emissiveIntensity: .5 })),
+    darkRoof: roof(0x3a3348, { roughness: .42, metalness: .3, emissive: 0x1a1030, emissiveIntensity: .45, clearcoat: .4 }),
     mountain: std(0x3e5950, { roughness: .95, flatShading: true }),
     mountainDark: std(0x2a3440, { roughness: .95, flatShading: true }),
     water: new THREE.MeshBasicMaterial({ color: 0x2b7f9e, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }),
-    window: new THREE.MeshBasicMaterial({ map: windowTex }),
-    door: new THREE.MeshBasicMaterial({ map: doorTex }),
+    window: new THREE.MeshStandardMaterial({ map: windowTex, emissiveMap: windowTex, emissive: 0xffffff, emissiveIntensity: .32, roughness: .38, metalness: .1 }),
     shadow: new THREE.MeshBasicMaterial({ map: softTex, color: 0x000000, transparent: true, opacity: .34, depthWrite: false })
   };
 }
@@ -793,7 +828,43 @@ function createRoof({ hw, hd, h, mat, ridgeRatio = .45, detailed = false, seg = 
   }
   g.add(new THREE.Mesh(mergeGeometries(goldGeos), M.gold));
 
-  // 屋脊与脊端吻兽（合并）
+  // 琉璃瓦垄
+  {
+    const ribGeos = [];
+    const rr = ridgeRatio;
+    const ribR = Math.max(.012, Math.min(.03, hw * .011));
+    const nR = detailed ? Math.max(4, Math.round(hw * 1.7)) : Math.max(3, Math.round(hw * 1.35));
+    for (const zs of [1, -1]) {
+      for (let i = 1; i < nR; i++) {
+        const u = -1 + 2 * i / nR;
+        const pts = [];
+        for (let k = 0; k <= 6; k++) {
+          const t = k / 6;
+          const xw = hw * (1 - (1 - rr) * t);
+          const zw = hd * (1 - Math.pow(t, 1.65));
+          pts.push(new THREE.Vector3(xw * u, h * t + .016, zs * (zw + .014)));
+        }
+        ribGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, ribR, 4, false));
+      }
+    }
+    const nS = detailed ? Math.max(3, Math.round(hd * 1.7)) : Math.max(2, Math.round(hd * 1.3));
+    for (const xs of [1, -1]) {
+      for (let i = 1; i < nS; i++) {
+        const u = -1 + 2 * i / nS;
+        const pts = [];
+        for (let k = 0; k <= 6; k++) {
+          const t = k / 6;
+          const xw = hw * (1 - (1 - rr) * t);
+          const zw = hd * (1 - Math.pow(t, 1.65));
+          pts.push(new THREE.Vector3(xs * (xw + .014), h * t + .016, zw * u));
+        }
+        ribGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, ribR, 4, false));
+      }
+    }
+    if (ribGeos.length) g.add(new THREE.Mesh(mergeGeometries(ribGeos), mat));
+  }
+
+  // 屋脊、吻兽与脊兽
   const brightGeos = [];
   const ridgeW = hw * ridgeRatio * 2 + (detailed ? .24 : .14);
   b = new THREE.BoxGeometry(ridgeW, detailed ? .16 : .12, detailed ? .16 : .12);
@@ -807,6 +878,22 @@ function createRoof({ hw, hd, h, mat, ridgeRatio = .45, detailed = false, seg = 
       new THREE.Vector3(rx + sx * .3, h + .38, 0)
     );
     brightGeos.push(new THREE.TubeGeometry(curve, 6, detailed ? .052 : .032, 6, false));
+  }
+  const beastT = detailed ? [.12, .23, .34, .45] : [.2, .36];
+  const beastS = Math.max(.038, h * (detailed ? .082 : .058));
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      for (const t of beastT) {
+        const xw = hw * (1 - (1 - ridgeRatio) * t);
+        const zw = hd * (1 - Math.pow(t, 1.65));
+        const cone = new THREE.ConeGeometry(beastS * .6, beastS * 2.2, 5);
+        cone.translate(sx * xw, h * t + beastS * 1.1, sz * zw);
+        brightGeos.push(cone);
+        const head = new THREE.SphereGeometry(beastS * .42, 6, 5);
+        head.translate(sx * xw + sx * beastS * .08, h * t + beastS * 2.35, sz * zw + sz * beastS * .08);
+        brightGeos.push(head);
+      }
+    }
   }
   g.add(new THREE.Mesh(mergeGeometries(brightGeos), M.goldBright));
   return g;
@@ -2523,6 +2610,14 @@ function initScene() {
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(42, w / h, .1, 800);
   scene.add(camera);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envTex = makeEnvironmentTexture();
+  const envRT = pmrem.fromEquirectangular(envTex);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = .62;
+  envTex.dispose();
+  pmrem.dispose();
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
