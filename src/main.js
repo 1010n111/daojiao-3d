@@ -342,6 +342,7 @@ let layerGroups = [];
 let ringRefs = [];
 let labelEls = [];
 let selectedLayer = null;
+let detailLayer = null;
 let autoRotateOn = false;
 let camTween = null;
 let elapsed = 0;
@@ -4196,7 +4197,10 @@ function onPointerUp(e) {
   pointerDownInfo = null;
   if (moved < 6 && dt < 800) {
     const hit = raycastLayer(e.clientX, e.clientY);
-    if (hit) selectLayer(hit.layer);
+    if (hit) {
+      if (hit.name) selectBuilding(hit.layer, hit.name);
+      else selectLayer(hit.layer);
+    }
   }
 }
 
@@ -4261,6 +4265,11 @@ function initUI() {
   });
 
   dom.panelBody.addEventListener('click', (e) => {
+    const back = e.target.closest('[data-back-layer]');
+    if (back) {
+      renderLayer(Number(back.dataset.backLayer));
+      return;
+    }
     const row = e.target.closest('[data-layer]');
     if (row) selectLayer(Number(row.dataset.layer));
   });
@@ -4280,7 +4289,10 @@ function initUI() {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') showOverview();
+    if (e.key === 'Escape') {
+      if (detailLayer !== null) renderLayer(detailLayer);
+      else showOverview();
+    }
     else if (/^[1-5]$/.test(e.key)) selectLayer(Number(e.key) - 1);
     else if (e.key === 'ArrowUp') { e.preventDefault(); panView(1); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); panView(-1); }
@@ -4312,6 +4324,7 @@ function showRing(index) {
 
 function renderOverview() {
   selectedLayer = null;
+  detailLayer = null;
   dom.panel.style.setProperty('--accent', '#e8c97a');
   dom.panelEyebrow.textContent = '天界总览';
   dom.panelTitle.textContent = '道教三十六天';
@@ -4336,9 +4349,97 @@ function renderOverview() {
   dom.panelBody.scrollTop = 0;
 }
 
+function normName(s) {
+  return String(s || '').replace(/[\s·\/、，,]+/g, '');
+}
+
+const BUILDING_ALIASES = {
+  '东海龙王': '四海龙王',
+  '南海龙王': '四海龙王',
+  '西海龙王': '四海龙王',
+  '北海龙王': '四海龙王',
+  '金星': '五星',
+  '木星': '五星',
+  '水星': '五星',
+  '火星': '五星',
+  '土星': '五星'
+};
+
+function findBuildingInfo(layerIndex, name) {
+  const layer = LAYERS[layerIndex];
+  const q = normName(BUILDING_ALIASES[name] || name);
+  if (!layer || !q) return null;
+  for (const sec of layer.sections) {
+    for (const it of sec.items || []) {
+      const n = normName(it.name);
+      if (n === q || n.includes(q) || q.includes(n)) {
+        return { desc: it.desc || sec.note || layer.desc || '', section: sec.title };
+      }
+    }
+  }
+  for (const sec of layer.sections) {
+    for (const chip of sec.chips || []) {
+      const n = normName(chip);
+      if (n === q || n.includes(q) || q.includes(n)) {
+        return { desc: sec.note || layer.desc || '', section: sec.title };
+      }
+    }
+  }
+  for (const sec of layer.sections) {
+    const n = normName(sec.title);
+    if (n === q || n.includes(q) || q.includes(n)) {
+      return { desc: sec.note || layer.desc || '', section: layer.name };
+    }
+  }
+  for (const other of LAYERS) {
+    for (const sec of other.sections) {
+      for (const it of sec.items || []) {
+        if (normName(it.name) === q) {
+          return { desc: it.desc || sec.note || other.desc || '', section: sec.title };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function renderBuildingDetail(layerIndex, name) {
+  const layer = LAYERS[layerIndex];
+  if (!layer) return;
+  const info = findBuildingInfo(layerIndex, name) || {
+    desc: layer.desc || layer.blurb || '',
+    section: layer.name
+  };
+  selectedLayer = layerIndex;
+  detailLayer = layerIndex;
+  dom.panel.style.setProperty('--accent', layer.accent);
+  dom.panelEyebrow.textContent = `建筑详情 · ${layer.code}`;
+  dom.panelTitle.textContent = name;
+  const subtitle = info.section && info.section !== name ? `${layer.name} · ${info.section}` : layer.name;
+  dom.panelSubtitle.textContent = subtitle;
+  dom.panelBody.innerHTML = `
+    <button class="ov-row" type="button" data-back-layer="${layerIndex}">
+      <span class="ov-l"><span class="ov-code">返回</span><span class="ov-name">${layer.name}</span></span>
+      <span class="ov-arrow">←</span>
+    </button>
+    <p class="ov-intro">${info.desc}</p>`;
+  dom.panelBody.scrollTop = 0;
+  updateNav();
+  updateLabels();
+  showRing(layerIndex);
+}
+
+function selectBuilding(layerIndex, name) {
+  const layerChanged = selectedLayer !== layerIndex;
+  renderBuildingDetail(layerIndex, name);
+  dom.tooltip.style.opacity = '0';
+  if (layerChanged) flyTo(VIEWS[layerIndex]);
+}
+
 function renderLayer(index) {
   const layer = LAYERS[index];
   selectedLayer = index;
+  detailLayer = null;
   dom.panel.style.setProperty('--accent', layer.accent);
   dom.panelEyebrow.textContent = layer.code;
   dom.panelTitle.textContent = layer.title;
