@@ -190,6 +190,108 @@ const LAYERS = [
     ],
     labelPos: [21.06, -17.94, 0],
     ring: { y: -5.2, r: 14.2 }
+  },
+  {
+    code: '下界',
+    name: '幽冥地府',
+    title: '幽冥地府 · 阴阳审判与轮回',
+    subtitle: '五层幽冥 · 十殿阎罗 · 六道轮回',
+    accent: '#b79cff',
+    blurb: '东岳统摄、地藏度化，五层幽冥掌亡魂审判与轮回。',
+    desc: '幽冥地府位于三界之下，东岳大帝统摄阴司、地藏王菩萨幽冥度化。亡魂自幽冥入口入酆都城，经鬼门关、望乡台与孟婆庄，历十殿审判、判官曹司核案、地狱刑狱业报，最终于轮回转生台发往六道。',
+    sections: [
+      {
+        title: '第一层 · 幽冥入口 · 阴阳交界',
+        note: '阳间入幽冥，亡魂始入阴司',
+        items: [
+          { name: '酆都城外郭', desc: '阳间进入幽冥的第一道关隘' },
+          { name: '鬼门关', desc: '生人勿入，亡魂始入阴司' },
+          { name: '望乡台', desc: '亡魂回望阳间、最后一次见故乡' },
+          { name: '孟婆庄 / 孟婆亭', desc: '饮孟婆汤，忘前世，消阴籍' }
+        ]
+      },
+      {
+        title: '第二层 · 十殿阎罗 · 阴司审判中枢',
+        note: '十殿分掌，各判其罪',
+        items: [
+          { name: '秦广王殿', desc: '掌寿夭生死、初判来龙去脉' },
+          { name: '楚江王殿', desc: '掌活地狱刑、欺罔杀害之罪' },
+          { name: '宋帝王殿', desc: '掌不义、悖逆、离叛之罪' },
+          { name: '五官王殿', desc: '掌欺诈、贪盗、妄取之罪' },
+          { name: '阎罗王殿', desc: '掌重大业报、善恶折辨' },
+          { name: '卞城王殿', desc: '掌忤逆、不孝、怨天尤人之罪' },
+          { name: '泰山王殿', desc: '掌毁谤、谋夺、邪术之罪' },
+          { name: '都市王殿', desc: '掌不孝、不睦、不义、内乱之罪' },
+          { name: '平等王殿', desc: '掌杀人放火、奸盗诈伪之罪' },
+          { name: '转轮王殿', desc: '掌最终核定、发往六道轮回' }
+        ]
+      },
+      {
+        title: '第三层 · 判官曹司 · 文籍与业账',
+        note: '掌生死簿、善恶簿与文牒案卷',
+        items: [
+          { name: '崔判官府', desc: '掌生死簿、善恶簿、注寿注禄' },
+          { name: '赏善司', desc: '记录阳间功德、善行、孝信' },
+          { name: '罚恶司', desc: '记录过恶、罪孽、奸盗诈伪' },
+          { name: '察查司', desc: '稽查亡魂在阳间的言行功过' },
+          { name: '阴律司', desc: '按阴律判定刑罚轻重' },
+          { name: '文牒阁', desc: '保管生死文书、轮回批票、阴司档案' }
+        ]
+      },
+      {
+        title: '第四层 · 地狱刑狱 · 业报执行区',
+        note: '依罪业轻重，各受其报',
+        items: [
+          { name: '八重寒地狱', desc: '寒冰、冻裂、苦毒之地' },
+          { name: '八重热地狱', desc: '火坑、镬汤、烧炙之苦' },
+          { name: '八黑地狱', desc: '幽暗、冥顽、不见光明' },
+          { name: '阿鼻地狱', desc: '极重罪业所堕，苦痛无间' },
+          { name: '刀山地狱', desc: '伤人害命、杀生之罪' },
+          { name: '剑树地狱', desc: '嗔恨、争斗、谋害之罪' },
+          { name: '铜柱地狱', desc: '邪淫、欺诳、坏伦之罪' },
+          { name: '拔舌地狱', desc: '诽谤、妄语、恶口之罪' },
+          { name: '秤量地狱', desc: '贪盗、侵占、枉取之罪' },
+          { name: '各等小地狱', desc: '依罪业轻重分受诸苦' }
+        ]
+      },
+      {
+        title: '六道轮回台',
+        note: '按业力牵引，发往六道',
+        items: [
+          { name: '天道', desc: '生前功德圆满、修善积福' },
+          { name: '人道', desc: '持中守正、善恶兼半' },
+          { name: '阿修罗道', desc: '嗔恨、争斗、福报未尽' },
+          { name: '畜生道', desc: '愚痴、杀生、欠债未还' },
+          { name: '饿鬼道', desc: '贪吝、欺诈、抢夺不足' },
+          { name: '地狱道', desc: '极恶重罪、业报牵引' }
+        ]
+      },
+      {
+        title: '第五层 · 轮回转生 · 出离幽冥',
+        items: [
+          { name: '奈何桥', desc: '亡魂过桥，分定阴阳去路' },
+          { name: '三生石', desc: '照见前世、今生、来世因缘' },
+          { name: '轮回司', desc: '转轮王麾下，核发转世批文' },
+          { name: '超生阁', desc: '超拔、赦罪、投生吉地之门' }
+        ]
+      },
+      {
+        title: '外围 · 地府统辖体系',
+        note: '东岳统摄、地藏度化，诸司执事',
+        items: [
+          { name: '东岳大帝', desc: '统领阴司、镇幽冥气运' },
+          { name: '地藏王菩萨', desc: '幽冥度化、地狱不空誓不成佛' },
+          { name: '十殿阎罗', desc: '具体审判与执行' },
+          { name: '四大判官', desc: '赏善、罚恶、察查、阴律' },
+          { name: '黑白无常', desc: '勾魂、拘魂、押送亡魂' },
+          { name: '牛头马面', desc: '牢狱看守、押解刑徒' },
+          { name: '阴兵鬼卒', desc: '维持幽冥秩序' },
+          { name: '城隍、土地', desc: '阳间地方神，连通阴阳信息' }
+        ]
+      }
+    ],
+    labelPos: [0, -37.4, 0],
+    ring: { y: -7.6, r: 23.4 }
   }
 ];
 
@@ -199,10 +301,11 @@ const VIEWS = {
   1: { target: [0, 46.32, 0], pos: [20.8, 55.16, 26.65] },
   2: { target: [0, 29.42, 0], pos: [22.1, 43.2, 31.2] },
   3: { target: [0, 8.86, 0], pos: [20, 22, 34], fitRadius: 54.0 },
-  4: { target: [0, -18.46, 0], pos: [20.8, 0.0, 32.5] }
+  4: { target: [0, -18.46, 0], pos: [20.8, 0.0, 32.5] },
+  5: { target: [0, -43.2, 0], pos: [22, -17.2, 36], fitRadius: 54.0 }
 };
 
-const Y = { l0: 58.0, l1: 44.5, l2: 25.0, l3: 6.0, l4: -19.5 };
+const Y = { l0: 58.0, l1: 44.5, l2: 25.0, l3: 6.0, l4: -19.5, l5: -45.0 };
 
 /* ============================================================
    DOM / 状态
@@ -2735,6 +2838,787 @@ function buildXiajie() {
 }
 
 /* ============================================================
+   下界 · 幽冥地府（五层审判与轮回）
+   ============================================================ */
+function buildDifu() {
+  const g = new THREE.Group();
+  const baseY = .8;
+  const ST = {
+    1: [0, 14.0],
+    2: [-13.316, 4.326],
+    3: [-8.228, -11.326],
+    4: [8.228, -11.326],
+    5: [13.316, 4.326]
+  };
+  const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: .78, metalness: .18, ...opts });
+  const mats = {
+    basalt: mat(0x181420, { roughness: .9, metalness: .12 }),
+    plaza: mat(0x241d31, { roughness: .8, metalness: .18 }),
+    stone: mat(0x2f2838, { roughness: .82, metalness: .18 }),
+    darkStone: mat(0x16121e, { roughness: .9, metalness: .12 }),
+    ice: new THREE.MeshPhysicalMaterial({
+      color: 0xaeeeff, roughness: .12, metalness: .2, emissive: 0x3aa0d0, emissiveIntensity: .72,
+      clearcoat: .9, clearcoatRoughness: .12, transparent: true, opacity: .9, envMapIntensity: 1.2
+    }),
+    iceDeep: new THREE.MeshPhysicalMaterial({
+      color: 0x3c9ac7, roughness: .18, metalness: .25, emissive: 0x174f72, emissiveIntensity: .6,
+      clearcoat: .7, transparent: true, opacity: .92
+    }),
+    fire: mat(0xff6a26, { roughness: .35, metalness: .08, emissive: 0xff4a10, emissiveIntensity: 1.8 }),
+    lava: mat(0xc23a14, { roughness: .4, metalness: .1, emissive: 0xff3508, emissiveIntensity: 1.25 }),
+    copper: new THREE.MeshPhysicalMaterial({
+      color: 0xb8632a, roughness: .22, metalness: .88, emissive: 0x6b2406, emissiveIntensity: .75, clearcoat: .3
+    }),
+    steel: new THREE.MeshPhysicalMaterial({
+      color: 0xc7d2df, roughness: .16, metalness: .95, emissive: 0x364654, emissiveIntensity: .28
+    }),
+    blackIron: mat(0x0f0e16, { roughness: .78, metalness: .4 }),
+    blackVoid: mat(0x0b0914, { roughness: .6, metalness: .5, emissive: 0x2a1750, emissiveIntensity: .65 }),
+    ghost: mat(0x8fe6d8, { roughness: .3, metalness: .2, emissive: 0x2c9a96, emissiveIntensity: .95, transparent: true, opacity: .72 }),
+    blood: mat(0x8f3a1c, { roughness: .2, metalness: .25, emissive: 0x4a1306, emissiveIntensity: .65, transparent: true, opacity: .82 }),
+    scroll: mat(0xd2bd8c, { roughness: .7, metalness: .04 }),
+    pink: mat(0xf0a0b8, { roughness: .4, metalness: .1, emissive: 0x5a2030, emissiveIntensity: .4 }),
+    bridge: mat(0x6a6276, { roughness: .6, metalness: .2 }),
+    beam: new THREE.MeshBasicMaterial({
+      color: 0xffe2a2, transparent: true, opacity: .25, blending: THREE.AdditiveBlending,
+      depthWrite: false, side: THREE.DoubleSide
+    })
+  };
+  const addTag = (parent, text, color, h, x, y, z) => {
+    const s = textSprite(text, color, h);
+    s.position.set(x, y, z);
+    parent.add(s);
+    return s;
+  };
+  const addHellBase = (parent, name, x, z, r = 1.15, ground = mats.darkStone) => {
+    const hg = new THREE.Group();
+    hg.userData.palaceName = name;
+    hg.position.set(x, .02, z);
+    parent.add(hg);
+    hg.add(mesh(new THREE.CylinderGeometry(r, r + .07, .1, 26), ground, 0, .05, 0));
+    return hg;
+  };
+  const makeStage = (name, x, z, groundColor, accent) => {
+    const sg = new THREE.Group();
+    sg.userData.palaceName = name;
+    sg.position.set(x, baseY, z);
+    g.add(sg);
+    sg.add(mesh(new THREE.CylinderGeometry(5.06, 4.9, .16, 44), mat(groundColor, { roughness: .86, metalness: .16 }), 0, -.04, 0));
+    addFlatRing(sg, 4.45, 4.82, .052, accent, .24);
+    return sg;
+  };
+  const stageTitle = (sg, text, color) => addTag(sg, text, color, .72, 0, .5, 5.4);
+
+  // 幽冥大陆
+  g.add(mesh(new THREE.CylinderGeometry(23, 20.8, 1.3, 56, 2), mats.basalt, 0, .15, 0));
+  g.add(mesh(new THREE.CylinderGeometry(20.8, 8.5, 6.4, 32, 2), M.rockDark, 0, -3.35, 0));
+  addFlatRing(g, 21.3, 22.85, .812, 0xff5a3a, .24);
+  addFlatRing(g, 21.9, 22.7, .814, 0xb48cff, .16);
+
+  // 五条引魂路
+  for (const deg of [0, -72, -144, 144, 72]) {
+    const a = THREE.MathUtils.degToRad(deg);
+    const path = mesh(new THREE.BoxGeometry(.95, .05, 3.9), mats.stone, Math.sin(a) * 6.95, baseY - .02, Math.cos(a) * 6.95);
+    path.rotation.y = a;
+    g.add(path);
+  }
+
+  // 外围冥光 / 底部云海 / 游魂
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2 + .2;
+    const gl = glowSprite(i % 2 ? 0xff6a3a : 0xc090ff, 5.2, 5.2, .22);
+    gl.position.set(Math.sin(a) * 21.0, 1.0, Math.cos(a) * 21.3);
+    g.add(gl);
+  }
+  addCloud(g, 0x3a244a, 42, 10, .18, 0, -3.4, 0, { speed: .04, amp: 2.8, phase: .4 });
+  addCloud(g, 0x5a2a2a, 32, 8, .14, 0, -4.6, -4, { speed: .035, amp: 2.2, phase: 1.5 });
+  addCloud(g, 0x2a2f55, 28, 7, .13, -8, -4.0, 6, { speed: .045, amp: 2.0, phase: 2.7 });
+  addCloud(g, 0x6a3a2a, 26, 6, .12, 9, -3.2, 5, { speed: .04, amp: 1.9, phase: 3.3 });
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.41;
+    const r = 5.5 + (i % 5) * 3.0;
+    const y = .7 + (i % 4) * .95;
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    const gl = glowSprite(i % 3 === 0 ? 0xff6a3a : (i % 3 === 1 ? 0x8fe8ff : 0xc49cff), 1.15, 1.15, .32);
+    gl.position.set(x, y, z);
+    g.add(gl);
+    floaters.push({ obj: gl, baseY: y, amp: .22 + (i % 3) * .12, speed: .5 + (i % 4) * .13, phase: i * 1.3 });
+  }
+
+  // ===== 第一层：幽冥入口 =====
+  const s1 = makeStage('幽冥入口', ST[1][0], ST[1][1], 0x18242d, 0x7fdcf0);
+  stageTitle(s1, '第一层 · 幽冥入口', 0x9fe8ff);
+
+  // 酆都城外郭
+  const outer = new THREE.Group();
+  outer.userData.palaceName = '酆都城外郭';
+  s1.add(outer);
+  const wallGeos = [];
+  for (const sx of [-1, 1]) {
+    let b = new THREE.BoxGeometry(.42, 1.05, 4.0); b.translate(sx * 3.85, .56, .5); wallGeos.push(b);
+    b = new THREE.BoxGeometry(2.85, .95, .42); b.translate(sx * 2.5, .51, 2.35); wallGeos.push(b);
+    for (let i = 0; i < 4; i++) {
+      b = new THREE.BoxGeometry(.34, .3, .55); b.translate(sx * 3.85, 1.2, -1.2 + i * 1.1); wallGeos.push(b);
+      b = new THREE.BoxGeometry(.42, .28, .36); b.translate(sx * (1.35 + i * .72), 1.1, 2.35); wallGeos.push(b);
+    }
+  }
+  outer.add(new THREE.Mesh(mergeGeometries(wallGeos), mats.stone));
+  for (const sx of [-1, 1]) {
+    const tower = createShrine({
+      name: '酆都城外郭', w: .42, h: .42, roofH: .32, roofMat: M.darkRoof,
+      bodyMat: M.darkWall, glow: 0xff9a6a, scale: .9
+    });
+    tower.position.set(sx * 3.85, 1.02, 2.2);
+    outer.add(tower);
+  }
+  addTag(outer, '酆都城外郭', 0xc9c2e0, .64, -3.15, 2.0, .55);
+
+  // 鬼门关
+  const ghostGate = createGate({
+    scale: .42, roofMat: M.darkRoof, bodyMat: M.darkWall, portalColor: 0xff5a4a, plaque: '鬼门关'
+  });
+  ghostGate.position.set(0, .06, 2.55);
+  s1.add(ghostGate);
+  addTag(s1, '鬼门关', 0xffa390, .74, 0, 2.72, 2.55);
+
+  // 望乡台
+  const wxt = new THREE.Group();
+  wxt.userData.palaceName = '望乡台';
+  wxt.position.set(-2.7, .02, 0);
+  s1.add(wxt);
+  for (let i = 0; i < 3; i++) {
+    wxt.add(mesh(new THREE.CylinderGeometry(1.05 - i * .22, 1.12 - i * .22, .32, 8), i % 2 ? M.marbleDim : M.rockDark, 0, .16 + i * .32, 0));
+  }
+  const wxtHall = createPavilion({
+    w: .72, h: .58, roofH: .46, roofMat: M.cyanRoof, bodyMat: M.darkWall,
+    columnMat: M.gold, doorColor: 0xbfe8ff, plaque: '望乡台', palaceName: '望乡台'
+  });
+  wxtHall.scale.setScalar(.56);
+  wxtHall.position.y = 1.02;
+  wxt.add(wxtHall);
+  wxt.add(mesh(new THREE.TorusGeometry(.34, .045, 8, 24), M.goldBright, 0, 2.06, -.02));
+  const mirror = mesh(new THREE.CircleGeometry(.3, 24), new THREE.MeshBasicMaterial({
+    color: 0x8fe8ff, transparent: true, opacity: .5, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  }), 0, 2.06, -.02);
+  wxt.add(mirror);
+  const wxtGlow = glowSprite(0x7fdcf0, 2.2, 2.2, .35);
+  wxtGlow.position.set(0, 2.05, 0);
+  wxt.add(wxtGlow);
+  addTag(wxt, '望乡台', 0xbfe8ff, .76, 0, 2.85, 0);
+
+  // 孟婆庄 / 孟婆亭
+  const mpc = new THREE.Group();
+  mpc.userData.palaceName = '孟婆庄';
+  mpc.position.set(2.7, .02, 0);
+  s1.add(mpc);
+  const mpcHall = createPavilion({
+    w: .76, h: .58, roofH: .46, roofMat: M.tealRoof, bodyMat: M.darkWall,
+    columnMat: M.gold, doorColor: 0xffc27a, plaque: '孟婆庄', palaceName: '孟婆庄'
+  });
+  mpcHall.scale.setScalar(.56);
+  mpcHall.position.y = .03;
+  mpc.add(mpcHall);
+  const potMat = mat(0x5a4636, { roughness: .45, metalness: .6 });
+  mpc.add(mesh(new THREE.CylinderGeometry(.23, .16, .3, 12), potMat, -.65, .18, .85));
+  const potTop = mesh(new THREE.TorusGeometry(.23, .035, 6, 20), M.gold, -.65, .34, .85);
+  potTop.rotation.x = Math.PI / 2;
+  mpc.add(potTop);
+  mpc.add(mesh(new THREE.BoxGeometry(1.15, .08, .42), mats.scroll, .25, .16, .95));
+  for (const dx of [-.3, 0, .3]) {
+    mpc.add(mesh(new THREE.CylinderGeometry(.075, .05, .055, 10), M.marble, .25 + dx, .23, .95));
+  }
+  for (const [y, sx] of [[.72, 1.0], [.95, 1.25], [1.16, .9]]) {
+    const steam = glowSprite(0xfff0d0, sx, sx, .24);
+    steam.position.set(-.65, y, .85);
+    mpc.add(steam);
+  }
+  const mengpo = createDeity({ name: '孟婆', robe: 0x6b3c64, trim: 0xa8f0ff, scale: .7, style: 'cap' });
+  mengpo.position.set(-.75, .03, .35);
+  mpc.add(mengpo);
+  addTag(mpc, '孟婆庄 / 孟婆亭', 0xffc8a0, .7, 0, 2.1, 0);
+
+  // 黑白无常
+  const makeWuchang = (white) => {
+    const w = createDeity({
+      robe: white ? 0xe8e6dc : 0x16161e, trim: white ? 0xbfe8ff : 0xff8a6a,
+      skin: white ? 0xe0dbd0 : 0x8a8f98, scale: .8, style: 'official', halo: false
+    });
+    w.userData.palaceName = '黑白无常';
+    w.add(mesh(new THREE.CylinderGeometry(.09, .12, .46, 8), white ? M.marble : M.darkWall, 0, .88, 0));
+    w.add(mesh(new THREE.BoxGeometry(.12, .05, .13), white ? M.darkWall : M.marble, 0, 1.11, 0));
+    const chain = mesh(new THREE.CylinderGeometry(.012, .012, .75, 4), mats.steel, .2, .36, .06);
+    chain.rotation.z = -.25;
+    w.add(chain);
+    return w;
+  };
+  const wcW = makeWuchang(true);
+  wcW.position.set(-1.9, .02, 1.55);
+  s1.add(wcW);
+  const wcB = makeWuchang(false);
+  wcB.position.set(-1.25, .02, 1.85);
+  s1.add(wcB);
+  addTag(s1, '黑白无常', 0xd8e8ff, .62, -2.0, 1.2, 3.05);
+
+  // 牛头马面
+  const makeOxHead = () => {
+    const o = createDeity({ robe: 0x3d2a20, trim: 0xff9a6a, skin: 0x3a2e28, scale: .82, style: 'official', halo: false });
+    o.userData.palaceName = '牛头马面';
+    for (const sx of [-1, 1]) {
+      const horn = mesh(new THREE.ConeGeometry(.05, .32, 5), M.marbleDim, sx * .1, .72, 0);
+      horn.rotation.z = -sx * .55;
+      o.add(horn);
+    }
+    const snout = mesh(new THREE.SphereGeometry(.075, 8, 6), mat(0x2a2420, { roughness: .6 }), 0, .57, .09);
+    snout.scale.set(1, .72, 1.25);
+    o.add(snout);
+    return o;
+  };
+  const makeHorseHead = () => {
+    const h = createDeity({ robe: 0x2e3340, trim: 0xd8c8a0, skin: 0x4a3a2a, scale: .82, style: 'cap', halo: false });
+    h.userData.palaceName = '牛头马面';
+    const muzzle = mesh(new THREE.BoxGeometry(.13, .13, .2), mat(0x3a2e24, { roughness: .6 }), 0, .57, .1);
+    h.add(muzzle);
+    for (const sx of [-1, 1]) {
+      const ear = mesh(new THREE.ConeGeometry(.035, .15, 4), mat(0x3a2e24, { roughness: .6 }), sx * .065, .75, 0);
+      ear.rotation.z = -sx * .2;
+      h.add(ear);
+    }
+    h.add(mesh(new THREE.BoxGeometry(.035, .2, .12), M.darkWall, 0, .76, -.04));
+    return h;
+  };
+  const ox = makeOxHead();
+  ox.position.set(1.25, .02, 1.85);
+  s1.add(ox);
+  const horse = makeHorseHead();
+  horse.position.set(1.9, .02, 1.55);
+  s1.add(horse);
+  addTag(s1, '牛头马面', 0xffb08a, .62, 1.6, 1.3, 2.7);
+
+  // 阴兵鬼卒
+  const soldierG = new THREE.Group();
+  soldierG.userData.palaceName = '阴兵鬼卒';
+  s1.add(soldierG);
+  const sb = [], sh = [], ss = [];
+  const soldierSpots = [[-2.65, 4.15], [-2.05, 4.5], [-2.5, 4.85], [-1.15, 4.75], [1.15, 4.75], [2.5, 4.85], [2.05, 4.5], [2.65, 4.15]];
+  soldierSpots.forEach(([x, z], i) => {
+    const hgt = i % 2 ? .31 : .35;
+    const b = new THREE.CylinderGeometry(.05, .08, hgt, 6); b.translate(x, .07 + hgt / 2, z); sb.push(b);
+    const hd = new THREE.SphereGeometry(.055, 6, 5); hd.translate(x, .07 + hgt + .04, z); sh.push(hd);
+    const sp = new THREE.CylinderGeometry(.012, .012, .52, 4); sp.translate(x + (x < 0 ? -.06 : .06), .34, z + .02); ss.push(sp);
+  });
+  soldierG.add(new THREE.Mesh(mergeGeometries(sb), mats.ghost));
+  soldierG.add(new THREE.Mesh(mergeGeometries(sh), basicMat(0x9fe8d8)));
+  soldierG.add(new THREE.Mesh(mergeGeometries(ss), M.gold));
+  for (let i = 0; i < 4; i++) {
+    const gl = glowSprite(0x7fffd0, 1.1, 1.1, .28);
+    gl.position.set((i % 2 ? 1 : -1) * 1.6, .45, 4.7 - Math.floor(i / 2) * .35);
+    soldierG.add(gl);
+  }
+  addTag(soldierG, '阴兵鬼卒', 0x9fe8d8, .66, 0, 1.15, 4.85);
+
+  // ===== 第二层：十殿阎罗 =====
+  const s2 = makeStage('十殿阎罗', ST[2][0], ST[2][1], 0x241b2c, 0xffa878);
+  stageTitle(s2, '第二层 · 十殿阎罗', 0xffb08a);
+  s2.add(mesh(new THREE.BoxGeometry(.9, .04, 3.6), mats.darkStone, 0, .03, 0));
+  const kingDefs = [
+    ['秦广王殿', M.cyanRoof, M.darkWall, -3.9, 1.9, false, .66],
+    ['楚江王殿', M.blueRoof, M.redWall, -1.95, 1.9, false, .66],
+    ['宋帝王殿', M.violetRoof, M.darkWall, 0, 1.9, false, .66],
+    ['五官王殿', M.tealRoof, M.redWall, 1.95, 1.9, false, .66],
+    ['转轮王殿', M.jadeRoof, M.darkWall, 3.9, 1.9, true, .7],
+    ['卞城王殿', M.darkRoof, M.redWall, -3.9, -2.0, false, .66],
+    ['泰山王殿', M.redRoof, M.darkWall, -1.95, -2.0, false, .66],
+    ['阎罗王殿', M.goldRoof, M.redWall, 0, -2.15, true, .78],
+    ['都市王殿', M.darkRoof, M.darkWall, 1.95, -2.0, false, .66],
+    ['平等王殿', M.blueRoof, M.redWall, 3.9, -2.0, false, .66]
+  ];
+  for (const [name, roofMat, bodyMat, x, z, detailed, sc] of kingDefs) {
+    const hall = createPavilion({
+      w: .88, h: .82, roofH: .6, roofMat, bodyMat, detailed, tiers: name === '阎罗王殿' ? 2 : 1,
+      columnMat: M.gold, doorColor: 0xff9470, plaque: name, palaceName: name
+    });
+    hall.scale.setScalar(sc);
+    hall.position.set(x, .02, z);
+    s2.add(hall);
+    addTag(s2, name, 0xffd0b8, name === '阎罗王殿' ? .68 : .54, x, name === '阎罗王殿' ? 2.15 : 1.62, z);
+  }
+  for (const [x, z] of [[-1.02, .35], [1.02, .35], [-1.02, 2.45], [1.02, 2.45]]) {
+    s2.add(mesh(new THREE.CylinderGeometry(.075, .1, .68, 6), mats.blackIron, x, .36, z));
+    const gl = glowSprite(0xff7a4a, 1.15, 1.15, .34);
+    gl.position.set(x, .85, z);
+    s2.add(gl);
+  }
+
+  // ===== 第三层：判官曹司 =====
+  const s3 = makeStage('判官曹司', ST[3][0], ST[3][1], 0x242033, 0xffd58a);
+  stageTitle(s3, '第三层 · 判官曹司', 0xffd58a);
+  const cuiHall = createPavilion({
+    w: 1.12, h: 1.0, roofH: .7, roofMat: M.darkRoof, bodyMat: M.redWall, detailed: true,
+    columnMat: M.gold, doorColor: 0xffd58a, plaque: '崔判官府', palaceName: '崔判官府'
+  });
+  cuiHall.scale.setScalar(.7);
+  cuiHall.position.set(-.1, .02, -2.55);
+  s3.add(cuiHall);
+  addTag(s3, '崔判官府', 0xffe0a8, .72, -.1, 1.95, -2.55);
+  const cui = createDeity({ name: '崔判官府', robe: 0x2a3148, trim: 0xffd58a, scale: .88, style: 'official' });
+  cui.position.set(-.1, .03, -1.05);
+  const roll = mesh(new THREE.CylinderGeometry(.045, .045, .42, 7), mats.scroll, .28, .4, .06);
+  roll.rotation.z = .6;
+  cui.add(roll);
+  s3.add(cui);
+
+  const offices = [
+    ['赏善司', M.jadeRoof, 0x3d7a6a, -3.05, .25],
+    ['罚恶司', M.redRoof, 0x7a2d2d, 3.05, .25],
+    ['察查司', M.blueRoof, 0x2f5f8a, -3.05, 2.55],
+    ['阴律司', M.violetRoof, 0x4e3a7a, 3.05, 2.55]
+  ];
+  for (const [name, roofMat, robe, x, z] of offices) {
+    const office = createPavilion({
+      w: .8, h: .68, roofH: .5, roofMat, bodyMat: M.darkWall, detailed: false,
+      columnMat: M.gold, doorColor: 0xffd58a, plaque: name, palaceName: name
+    });
+    office.scale.setScalar(.58);
+    office.position.set(x, .02, z);
+    s3.add(office);
+    const clerk = createDeity({ name, robe, trim: 0xffd58a, scale: .74, style: 'official' });
+    clerk.position.set(x, .03, z - .78);
+    s3.add(clerk);
+    addTag(s3, name, 0xffe0b8, .58, x, 1.5, z);
+  }
+  const scrollHall = createPavilion({
+    w: .86, h: 1.3, roofH: .62, roofMat: M.darkRoof, bodyMat: M.darkWall, detailed: true,
+    tiers: 2, columnMat: M.gold, doorColor: 0xffd58a, plaque: '文牒阁', palaceName: '文牒阁'
+  });
+  scrollHall.scale.setScalar(.62);
+  scrollHall.position.set(0, .02, 2.95);
+  s3.add(scrollHall);
+  addTag(s3, '文牒阁', 0xffe0a8, .68, 0, 2.55, 2.95);
+  for (let i = 0; i < 5; i++) {
+    const sc = mesh(new THREE.CylinderGeometry(.11, .11, .5, 8), mats.scroll, 1.0 + (i % 2) * .25, .12 + Math.floor(i / 2) * .21, 3.25);
+    sc.rotation.z = Math.PI / 2;
+    s3.add(sc);
+  }
+
+  // ===== 第四层：地狱刑狱 =====
+  const s4 = makeStage('地狱刑狱', ST[4][0], ST[4][1], 0x2b1a1d, 0xff7a5a);
+  stageTitle(s4, '第四层 · 地狱刑狱', 0xff8a6a);
+
+  // 八重寒
+  {
+    const hg = addHellBase(s4, '八重寒地狱', -3.9, -3.1, 1.35, mats.iceDeep);
+    hg.add(mesh(new THREE.CylinderGeometry(1.15, 1.25, .07, 28), mats.ice, 0, .13, 0));
+    hg.add(mesh(new THREE.ConeGeometry(.3, 1.35, 6), mats.ice, 0, .81, 0));
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + .2;
+      const hh = .62 + (i % 3) * .2;
+      hg.add(mesh(new THREE.ConeGeometry(.13, hh, 5), i % 2 ? mats.ice : mats.iceDeep,
+        Math.cos(a) * .95, .12 + hh / 2, Math.sin(a) * .95));
+    }
+    const gl = glowSprite(0x8fe6ff, 2.6, 2.2, .3);
+    gl.position.set(0, .9, 0);
+    hg.add(gl);
+    addTag(hg, '八重寒地狱', 0xa8e8ff, .62, 0, 1.72, 0);
+  }
+  // 八重热
+  {
+    const hg = addHellBase(s4, '八重热地狱', 1.4, -3.1, 1.35, mats.blackIron);
+    hg.add(mesh(new THREE.CylinderGeometry(.32, .38, .12, 14), mats.lava, 0, .15, 0));
+    hg.add(mesh(new THREE.ConeGeometry(.22, .85, 6), mats.fire, 0, .62, 0));
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + .1;
+      const x = Math.cos(a) * .93;
+      const z = Math.sin(a) * .93;
+      hg.add(mesh(new THREE.CylinderGeometry(.15, .2, .08, 10), mats.lava, x, .14, z));
+      hg.add(mesh(new THREE.ConeGeometry(.11, .38 + (i % 3) * .12, 5), mats.fire, x, .36 + (i % 3) * .06, z));
+    }
+    const gl = glowSprite(0xff6a2a, 3.0, 2.4, .42);
+    gl.position.set(0, .8, 0);
+    hg.add(gl);
+    addTag(hg, '八重热地狱', 0xffb08a, .62, 0, 1.72, 0);
+  }
+  // 八黑
+  {
+    const hg = addHellBase(s4, '八黑地狱', -1.2, 0, 1.22, mats.darkStone);
+    hg.add(mesh(new THREE.CylinderGeometry(.55, .7, .08, 18), mats.blackIron, 0, .14, 0));
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 + .25;
+      const x = Math.cos(a) * .94;
+      const z = Math.sin(a) * .94;
+      const hh = .6 + (i % 3) * .16;
+      hg.add(mesh(new THREE.BoxGeometry(.2, hh, .2), mats.blackVoid, x, .09 + hh / 2, z));
+      hg.add(mesh(new THREE.BoxGeometry(.035, hh * .45, .21), basicMat(0x8a5cd8), x, .14 + hh * .5, z));
+    }
+    const gl = glowSprite(0x7a4ac8, 2.4, 2.0, .3);
+    gl.position.set(0, .8, 0);
+    hg.add(gl);
+    addTag(hg, '八黑地狱', 0xc0a8ff, .62, 0, 1.46, 0);
+  }
+  // 阿鼻
+  {
+    const hg = addHellBase(s4, '阿鼻地狱', -1.2, -3.2, 1.12, mats.blackIron);
+    hg.add(mesh(new THREE.CylinderGeometry(.42, .5, .08, 18), mats.blackIron, 0, .12, 0));
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2 + .1;
+      const hh = .58 + (i % 3) * .18;
+      const tooth = mesh(new THREE.ConeGeometry(.16, hh, 5), i % 2 ? M.rockDark : mats.blackVoid, Math.cos(a) * .92, .11 + hh / 2, Math.sin(a) * .92);
+      tooth.rotation.x = Math.sin(a) * -.12;
+      tooth.rotation.z = Math.cos(a) * .12;
+      hg.add(tooth);
+    }
+    const gl = glowSprite(0xff4a2a, 2.5, 1.9, .48);
+    gl.position.set(0, .55, 0);
+    hg.add(gl);
+    addTag(hg, '阿鼻地狱', 0xff8a6a, .62, 0, 1.78, 0);
+  }
+  // 刀山
+  {
+    const hg = addHellBase(s4, '刀山地狱', -3.9, 0, 1.08, mats.darkStone);
+    hg.add(mesh(new THREE.ConeGeometry(.95, .42, 8), M.rockDark, 0, .3, 0));
+    const bladeGeos = [];
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4;
+      const rr = .18 + (i % 6) * .12;
+      const hh = .38 + (i % 5) * .13;
+      const c = new THREE.ConeGeometry(.052, hh, 4);
+      c.translate(Math.cos(a) * rr, .38 + hh / 2, Math.sin(a) * rr);
+      bladeGeos.push(c);
+    }
+    hg.add(new THREE.Mesh(mergeGeometries(bladeGeos), mats.steel));
+    addTag(hg, '刀山地狱', 0xd8e0ea, .62, 0, 1.68, 0);
+  }
+  // 剑树
+  {
+    const hg = addHellBase(s4, '剑树地狱', 4.0, -3.0, 1.05, mats.darkStone);
+    hg.add(mesh(new THREE.CylinderGeometry(.09, .16, 1.15, 6), mats.blackIron, 0, .72, 0));
+    for (let lvl = 0; lvl < 3; lvl++) {
+      const y = .62 + lvl * .28;
+      const len = .6 - lvl * .1;
+      const leafGeos = [];
+      for (let i = 0; i < 4; i++) {
+        const a = lvl * .9 + i / 4 * Math.PI * 2;
+        const br = new THREE.CylinderGeometry(.028, .045, len, 5);
+        br.rotateZ(Math.PI / 2);
+        br.rotateY(-a);
+        br.translate(Math.cos(a) * len / 2, y, Math.sin(a) * len / 2);
+        leafGeos.push(br);
+        for (const side of [-1, 1]) {
+          const blade = new THREE.ConeGeometry(.045, .3, 4);
+          blade.rotateZ(side * .9);
+          blade.translate(Math.cos(a) * len, y + .16, Math.sin(a) * len);
+          leafGeos.push(blade);
+        }
+      }
+      hg.add(new THREE.Mesh(mergeGeometries(leafGeos), mats.steel));
+    }
+    const gl = glowSprite(0x8fdcb0, 1.8, 1.8, .22);
+    gl.position.set(0, 1.25, 0);
+    hg.add(gl);
+    addTag(hg, '剑树地狱', 0xc8f0d8, .62, 0, 2.0, 0);
+  }
+  // 铜柱
+  {
+    const hg = addHellBase(s4, '铜柱地狱', 1.4, 0, 1.05, mats.darkStone);
+    for (const [x, z] of [[0, 0], [-.5, -.4], [.5, -.4], [-.5, .4], [.5, .4]]) {
+      hg.add(mesh(new THREE.CylinderGeometry(.11, .14, .95, 10), mats.copper, x, .58, z));
+      hg.add(mesh(new THREE.TorusGeometry(.12, .025, 6, 16), M.goldBright, x, 1.07, z));
+      const gl = glowSprite(0xff6a2a, .8, .8, .38);
+      gl.position.set(x, .28, z);
+      hg.add(gl);
+    }
+    addTag(hg, '铜柱地狱', 0xffb07a, .62, 0, 1.55, 0);
+  }
+  // 拔舌
+  {
+    const hg = addHellBase(s4, '拔舌地狱', 4.0, 0, 1.0, mats.darkStone);
+    for (const sx of [-1, 1]) {
+      hg.add(mesh(new THREE.CylinderGeometry(.055, .07, .9, 6), mats.blackIron, sx * .42, .55, 0));
+    }
+    hg.add(mesh(new THREE.BoxGeometry(1.0, .08, .1), mats.blackIron, 0, 1.0, 0));
+    for (const sx of [-1, 1]) {
+      const arm = mesh(new THREE.CylinderGeometry(.032, .04, .74, 5), mats.blackIron, sx * .16, .63, .08);
+      arm.rotation.z = sx * .42;
+      hg.add(arm);
+      const jaw = mesh(new THREE.BoxGeometry(.1, .24, .08), mats.steel, sx * .085, .36, .18);
+      jaw.rotation.z = sx * .18;
+      hg.add(jaw);
+    }
+    const tongue = mesh(new THREE.SphereGeometry(.11, 10, 8), mats.pink, 0, .38, .2);
+    tongue.scale.set(.75, 1.5, .55);
+    hg.add(tongue);
+    addTag(hg, '拔舌地狱', 0xffa8b8, .62, 0, 1.68, 0);
+  }
+  // 秤量
+  {
+    const hg = addHellBase(s4, '秤量地狱', -2.8, 3.0, 1.18, mats.darkStone);
+    hg.add(mesh(new THREE.CylinderGeometry(.065, .09, 1.35, 8), M.gold, 0, .78, 0));
+    hg.add(mesh(new THREE.BoxGeometry(1.45, .07, .08), M.gold, 0, 1.42, 0));
+    for (const sx of [-1, 1]) {
+      for (const dz of [-.13, 0, .13]) {
+        hg.add(mesh(new THREE.CylinderGeometry(.012, .012, .6, 4), mats.steel, sx * .62, 1.12, dz));
+      }
+      hg.add(mesh(new THREE.CylinderGeometry(.27, .18, .14, 16, 1, true), mats.copper, sx * .62, .8, 0));
+      const weight = mesh(new THREE.SphereGeometry(.08, 10, 8), sx < 0 ? mats.pink : mats.ice, sx * .62, .88, 0);
+      hg.add(weight);
+    }
+    const beamRing = mesh(new THREE.TorusGeometry(.2, .035, 6, 18), M.goldBright, 0, 1.5, 0);
+    beamRing.rotation.x = Math.PI / 2;
+    hg.add(beamRing);
+    addTag(hg, '秤量地狱', 0xffe0a8, .62, 0, 1.86, 0);
+  }
+  // 各等小地狱
+  {
+    const hg = addHellBase(s4, '各等小地狱', 1.2, 3.0, 1.45, mats.darkStone);
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + .3;
+      const x = Math.cos(a) * .78;
+      const z = Math.sin(a) * .78;
+      hg.add(mesh(new THREE.CylinderGeometry(.17, .21, .08, 12), mats.lava, x, .13, z));
+      hg.add(mesh(new THREE.ConeGeometry(.11, .28 + (i % 2) * .12, 5), mats.fire, x, .3 + (i % 2) * .05, z));
+      const gl = glowSprite(0xff7a32, .8, .8, .3);
+      gl.position.set(x, .32, z);
+      hg.add(gl);
+    }
+    addTag(hg, '各等小地狱', 0xffb890, .62, 0, 1.42, 0);
+  }
+  // 刑狱游魂
+  for (let i = 0; i < 6; i++) {
+    const gl = glowSprite(0xbfe8ff, .95, .95, .3);
+    gl.position.set(-3.4 + (i % 3) * 3.0, .85, -2.4 + Math.floor(i / 3) * 3.2);
+    s4.add(gl);
+    floaters.push({ obj: gl, baseY: .85, amp: .24, speed: .55 + i * .1, phase: i * 1.1 });
+  }
+
+  // ===== 第五层：轮回转生 =====
+  const s5 = makeStage('轮回转生', ST[5][0], ST[5][1], 0x18262a, 0x9fe8d0);
+  stageTitle(s5, '第五层 · 轮回转生', 0x9fe8d0);
+
+  // 六道轮回台
+  const wheelG = new THREE.Group();
+  wheelG.userData.palaceName = '六道轮回台';
+  wheelG.position.set(-2.2, .02, -1.6);
+  s5.add(wheelG);
+  wheelG.add(mesh(new THREE.CylinderGeometry(2.45, 2.55, .18, 36), mats.stone, 0, .09, 0));
+  addFlatRing(wheelG, 2.02, 2.3, .186, 0xa8f0d0, .26);
+  const realms = [
+    ['天道', 0xffe0a0],
+    ['人道', 0x9fd8ff],
+    ['阿修罗道', 0xff9a7a],
+    ['畜生道', 0xd8b07a],
+    ['饿鬼道', 0x9fe8a8],
+    ['地狱道', 0xff6a5a]
+  ];
+  realms.forEach(([label, color], idx) => {
+    const a = idx / 6 * Math.PI * 2;
+    const x = Math.sin(a) * 1.85;
+    const z = Math.cos(a) * 1.85;
+    const gate = new THREE.Group();
+    gate.position.set(x, .25, z);
+    gate.rotation.y = a;
+    wheelG.add(gate);
+    gate.add(mesh(new THREE.CylinderGeometry(.26, .3, .08, 14), mats.stone, 0, -.02, 0));
+    for (const sx of [-1, 1]) gate.add(mesh(new THREE.CylinderGeometry(.03, .04, .62, 6), M.gold, sx * .16, .33, 0));
+    gate.add(mesh(new THREE.BoxGeometry(.42, .06, .08), M.gold, 0, .64, 0));
+    gate.add(mesh(new THREE.CircleGeometry(.12, 16), new THREE.MeshBasicMaterial({
+      color, transparent: true, opacity: .48, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    }), 0, .38, 0));
+    const gl = glowSprite(color, 1.05, 1.25, .38);
+    gl.position.set(0, .4, .06);
+    gate.add(gl);
+    addTag(wheelG, label, color, .48, x * 1.3, 1.02, z * 1.3);
+  });
+  const wheel = new THREE.Group();
+  wheel.position.set(0, 1.65, 0);
+  wheelG.add(wheel);
+  wheel.add(mesh(new THREE.TorusGeometry(1.15, .08, 8, 40), M.gold, 0, 0, 0));
+  wheel.add(mesh(new THREE.TorusGeometry(.62, .045, 6, 32), M.goldBright, 0, 0, 0));
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    const spoke = mesh(new THREE.BoxGeometry(.58, .045, .045), M.gold, Math.cos(a) * .87, Math.sin(a) * .87, 0);
+    spoke.rotation.z = a;
+    wheel.add(spoke);
+  }
+  wheel.add(mesh(new THREE.SphereGeometry(.17, 14, 10), M.goldBright, 0, 0, .02));
+  spinners.push({ obj: wheel, axis: 'z', speed: .28 });
+  const wheelGlow = glowSprite(0xa8f0d0, 3.1, 3.1, .26);
+  wheelGlow.position.set(0, 1.65, 0);
+  wheelG.add(wheelGlow);
+  addTag(wheelG, '六道轮回台', 0xd8ffe8, .76, 0, 3.25, 0);
+
+  // 忘川河
+  const riverCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(2.55, .06, -.75),
+    new THREE.Vector3(2.7, .06, .9),
+    new THREE.Vector3(2.62, .06, 2.3),
+    new THREE.Vector3(2.75, .06, 3.6),
+    new THREE.Vector3(2.6, .06, 4.72)
+  ]);
+  const river = new THREE.Mesh(new THREE.TubeGeometry(riverCurve, 32, .22, 7, false), mats.blood);
+  river.raycast = () => {};
+  s5.add(river);
+
+  // 奈何桥
+  const bridgeG = new THREE.Group();
+  bridgeG.userData.palaceName = '奈何桥';
+  bridgeG.position.set(2.7, .02, 2.3);
+  s5.add(bridgeG);
+  for (let i = 0; i < 7; i++) {
+    const t = (i + .5) / 7;
+    const y = .22 + Math.sin(t * Math.PI) * .58;
+    const x = (t - .5) * 3.4;
+    const slope = -Math.cos(t * Math.PI) * .5;
+    const deck = mesh(new THREE.BoxGeometry(.52, .12, .95), mats.bridge, x, y, 0);
+    deck.rotation.z = slope;
+    bridgeG.add(deck);
+    for (const sz of [-1, 1]) {
+    bridgeG.add(mesh(new THREE.BoxGeometry(.05, .48, .05), M.gold, x, y + .24, sz * .43));
+    }
+  }
+  for (const sx of [-1, 1]) {
+    const lan = glowSprite(0xffd58a, 1.1, 1.1, .32);
+    lan.position.set(sx * 1.8, .78, 0);
+    bridgeG.add(lan);
+  }
+  addTag(bridgeG, '奈何桥', 0xd8e8c8, .68, 0, 1.78, 0);
+
+  // 三生石
+  const stoneG = new THREE.Group();
+  stoneG.userData.palaceName = '三生石';
+  stoneG.position.set(-3.95, .02, 1.25);
+  s5.add(stoneG);
+  const stoneMat = mat(0x3e3559, { roughness: .62, metalness: .3, emissive: 0x160f2c, emissiveIntensity: .45 });
+  const stoneDefs = [
+    [-.48, 0, .5, 1.3, 0x9fe8ff],
+    [.12, -.1, .6, 1.65, 0xffa8c8],
+    [.62, .08, .46, 1.02, 0xffe0a0]
+  ];
+  stoneDefs.forEach(([x, z, r, h, color]) => {
+    const rock = mesh(new THREE.ConeGeometry(r, h, 5), stoneMat, x, h / 2, z);
+    rock.scale.z = .72;
+    stoneG.add(rock);
+    const vein = mesh(new THREE.BoxGeometry(.085, h * .48, .03),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .88 }), x, h * .46, z + r * .62);
+    stoneG.add(vein);
+  });
+  const stoneGlow = glowSprite(0x9fe8ff, 2.4, 2.2, .3);
+  stoneGlow.position.set(0, 1.1, 0);
+  stoneG.add(stoneGlow);
+  addTag(stoneG, '三生石', 0xc8e8ff, .68, 0, 2.15, 0);
+
+  // 轮回司
+  const lhHall = createPavilion({
+    w: .86, h: .72, roofH: .55, roofMat: M.violetRoof, bodyMat: M.darkWall, detailed: false,
+    columnMat: M.gold, doorColor: 0xb8d8ff, plaque: '轮回司', palaceName: '轮回司'
+  });
+  lhHall.scale.setScalar(.64);
+  lhHall.position.set(-.05, .02, 3.25);
+  s5.add(lhHall);
+  addTag(s5, '轮回司', 0xd8d0ff, .64, -.05, 1.68, 3.25);
+  const lhClerk = createDeity({ name: '轮回司', robe: 0x4e3a7a, trim: 0xb8d8ff, scale: .76, style: 'official' });
+  lhClerk.position.set(-.05, .03, 3.98);
+  s5.add(lhClerk);
+
+  // 超生阁
+  const csHall = createPavilion({
+    w: .95, h: 1.25, roofH: .7, roofMat: M.goldRoof, bodyMat: M.marble, detailed: true,
+    tiers: 2, columnMat: M.gold, doorColor: 0xfff0b0, plaque: '超生阁', palaceName: '超生阁'
+  });
+  csHall.scale.setScalar(.6);
+  csHall.position.set(2.7, .02, -2.85);
+  s5.add(csHall);
+  const csBeam = mesh(new THREE.CylinderGeometry(.07, .22, 3.4, 12, 1, true), mats.beam, 2.7, 1.95, -2.85);
+  csBeam.raycast = () => {};
+  s5.add(csBeam);
+  const csGlow = glowSprite(0xffe0a0, 2.3, 3.6, .34);
+  csGlow.position.set(2.7, 1.9, -2.85);
+  s5.add(csGlow);
+  addTag(s5, '超生阁', 0xffe8b0, .72, 2.7, 2.32, -2.85);
+
+  // ===== 中央：地藏王菩萨 =====
+  const centerG = new THREE.Group();
+  centerG.position.y = baseY;
+  centerG.userData.palaceName = '地藏王菩萨';
+  g.add(centerG);
+  centerG.add(mesh(new THREE.CylinderGeometry(4.45, 4.6, .16, 44), mats.plaza, 0, -.04, 0));
+  addFlatRing(centerG, 3.9, 4.3, .052, 0xffe2a0, .28);
+  addFlatRing(centerG, 2.7, 2.95, .054, 0xa8f0ff, .2);
+  const petalMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf1e2c2, roughness: .3, metalness: .25, clearcoat: .7, clearcoatRoughness: .2,
+    emissive: 0x6b5120, emissiveIntensity: .45
+  });
+  const petals = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), petalMat, 18);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < 18; i++) {
+    const a = i / 18 * Math.PI * 2;
+    dummy.position.set(Math.sin(a) * 2.2, .24, Math.cos(a) * 2.2);
+    dummy.rotation.set(-.35, a, 0);
+    dummy.scale.set(.45, .09, .95);
+    dummy.updateMatrix();
+    petals.setMatrixAt(i, dummy.matrix);
+  }
+  petals.instanceMatrix.needsUpdate = true;
+  petals.raycast = () => {};
+  centerG.add(petals);
+  const dz = createPavilion({
+    w: 1.12, h: 1.05, roofH: .82, roofMat: M.goldRoof, bodyMat: M.marble, detailed: true,
+    tiers: 2, columnMat: M.gold, doorColor: 0xfff0c0, plaque: '地藏殿', palaceName: '地藏王菩萨'
+  });
+  dz.scale.setScalar(.8);
+  dz.position.set(0, .1, 0);
+  centerG.add(dz);
+  const haloG = new THREE.Group();
+  haloG.position.set(0, 3.15, 0);
+  centerG.add(haloG);
+  haloG.add(mesh(new THREE.TorusGeometry(1.0, .045, 8, 40), M.goldBright, 0, 0, 0));
+  haloG.add(mesh(new THREE.TorusGeometry(1.28, .022, 6, 40), M.gold, 0, 0, 0));
+  spinners.push({ obj: haloG, axis: 'z', speed: .18 });
+  centerG.add(mesh(new THREE.SphereGeometry(.18, 14, 10), M.goldBright, 0, 3.55, 0));
+  const dzBeam = mesh(new THREE.CylinderGeometry(.07, .22, 3.2, 12, 1, true), mats.beam, 0, 4.9, 0);
+  dzBeam.raycast = () => {};
+  centerG.add(dzBeam);
+  const dzGlow = glowSprite(0xffe8b0, 5.6, 5.6, .3);
+  dzGlow.position.set(0, 1.8, 0);
+  centerG.add(dzGlow);
+  addTag(centerG, '地藏王菩萨', 0xffe8b0, .9, 0, 4.55, 0);
+
+  // ===== 后缘：东岳大帝 =====
+  const eastG = new THREE.Group();
+  eastG.position.set(0, baseY, -19.45);
+  eastG.userData.palaceName = '东岳大帝';
+  g.add(eastG);
+  eastG.add(mesh(new THREE.CylinderGeometry(3.05, 3.25, .18, 36), mats.stone, 0, -.04, 0));
+  addFlatRing(eastG, 2.55, 2.9, .052, 0xffb07a, .26);
+  const eastHall = createPavilion({
+    w: 1.65, h: 1.25, roofH: .9, roofMat: M.darkRoof, bodyMat: M.redWall, detailed: true,
+    tiers: 2, columnMat: M.gold, doorColor: 0xffa060, plaque: '东岳殿', palaceName: '东岳大帝'
+  });
+  eastHall.scale.setScalar(.74);
+  eastHall.position.set(0, .06, 0);
+  eastG.add(eastHall);
+  for (const sx of [-1, 1]) {
+    eastG.add(mesh(new THREE.CylinderGeometry(.08, .14, 1.1, 6), mats.stone, sx * 2.05, .6, .7));
+    const gl = glowSprite(0xff6a3a, 1.3, 1.3, .4);
+    gl.position.set(sx * 2.05, 1.3, .7);
+    eastG.add(gl);
+  }
+  addTag(eastG, '东岳大帝', 0xffd0a0, .85, 0, 3.0, 0);
+
+  // ===== 外围：城隍、土地 =====
+  for (const [name, x, z, glow] of [['城隍', -8.2, 19.6, 0xffd28a], ['土地', 8.2, 19.6, 0xa8e6b0]]) {
+    const sh = createShrine({
+      name, w: .55, h: .48, roofH: .36, roofMat: M.jadeRoof, bodyMat: M.darkWall, glow, scale: 1.25
+    });
+    sh.position.set(x, baseY + .04, z);
+    g.add(sh);
+    addTag(g, name, 0xffe0b0, .68, x, baseY + 1.35, z);
+  }
+
+  return g;
+}
+
+/* ============================================================
    选择指示环
    ============================================================ */
 function createSelectRing(radius, y, color) {
@@ -3107,7 +3991,10 @@ function initScene() {
     [0, 44.5, 0, 0xb9a7f0, 110, 48],
     [0, 25, 0, 0x7cc4e8, 160, 65],
     [0, 12, 8, 0xffc27a, 230, 75],
-    [0, -17, 0, 0x7be0b5, 120, 52]
+    [0, -17, 0, 0x7be0b5, 120, 52],
+    [0, -41, 0, 0xa87cff, 170, 68],
+    [0, -46, 4, 0xff5a2e, 140, 58],
+    [0, -43, -13, 0x7fe0e8, 80, 46]
   ];
   for (const [x, y, z, color, intensity, distance] of pointLights) {
     const l = new THREE.PointLight(color, intensity, distance, 2);
@@ -3125,9 +4012,9 @@ function initScene() {
   wallTex = makeWallTexture();
   makeMaterials();
 
-  // 五层
-  const builders = [buildDaluo, buildSifan, buildSanjie, buildTianting, buildXiajie];
-  const ys = [Y.l0, Y.l1, Y.l2, Y.l3, Y.l4];
+  // 五层天界 + 下界幽冥地府
+  const builders = [buildDaluo, buildSifan, buildSanjie, buildTianting, buildXiajie, buildDifu];
+  const ys = [Y.l0, Y.l1, Y.l2, Y.l3, Y.l4, Y.l5];
   layerGroups = builders.map((fn, i) => {
     const g = fn();
     g.position.y = ys[i];
@@ -3181,7 +4068,8 @@ function initScene() {
     [0, 62, 0, 0xffdfa0, 36, 12, .1],
     [0, 27, 0, 0x7cc4e8, 40, 17, .08],
     [0, 10, 2, 0xffb779, 46, 16, .08],
-    [0, -18, 0, 0x7be0b5, 36, 14, .08]
+    [0, -18, 0, 0x7be0b5, 36, 14, .08],
+    [0, -41, 0, 0x9f6bff, 40, 16, .09]
   ];
   for (const [x, y, z, color, sx, sy, opacity] of auraList) {
     const g = glowSprite(color, sx, sy, opacity);
@@ -3427,10 +4315,10 @@ function renderOverview() {
   dom.panel.style.setProperty('--accent', '#e8c97a');
   dom.panelEyebrow.textContent = '天界总览';
   dom.panelTitle.textContent = '道教三十六天';
-  dom.panelSubtitle.textContent = '大罗 · 四梵 · 三界 · 天庭 · 三界下辖属地';
+  dom.panelSubtitle.textContent = '大罗 · 四梵 · 三界 · 天庭 · 三界属地 · 幽冥地府';
   dom.panelBody.innerHTML = `
-    <p class="ov-intro">道教宇宙观中的天界层级：大罗天为无上本源，三清圣境居其中；其下四梵天、三界二十八天、凌霄天庭，以及诸天外围与三界属地。</p>
-    <div class="ov-formula">大罗天 1 + 三清圣境 3 + 四梵天 4 + 三界二十八天 28 = 三十六天</div>
+    <p class="ov-intro">道教宇宙观中的天界与幽冥：大罗天为无上本源，三清圣境居其中；其下四梵天、三界二十八天、凌霄天庭，以及诸天外围、三界属地与下辖幽冥地府。</p>
+    <div class="ov-formula">大罗天 1 + 三清圣境 3 + 四梵天 4 + 三界二十八天 28 = 三十六天<br><span style="font-size:15px">下界 · 幽冥地府：五层审判 · 六道轮回</span></div>
     ${LAYERS.map((layer, i) => `
       <button class="ov-row" type="button" data-layer="${i}">
         <span class="ov-l">

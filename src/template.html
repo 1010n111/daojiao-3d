@@ -185,9 +185,7 @@
     .brand h1{font-size:21px;letter-spacing:2px}
     .brand p{display:none}
     .seal{width:34px;height:34px;font-size:18px;border-radius:8px}
-    .layers{top:66px;left:12px;right:12px;transform:none;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:3px;
-      scrollbar-width:none}
-    .layers::-webkit-scrollbar{display:none}
+    .layers{top:66px;left:12px;right:12px;transform:none;flex-direction:row;flex-wrap:wrap;gap:6px;padding-bottom:3px}
     .layer-btn{min-width:0;flex:0 0 auto;padding:5px 8px;border-radius:9px;gap:0}
     .layer-btn .idx{display:none}
     .layer-btn .nm{font-size:12px;letter-spacing:.2px}
@@ -216,7 +214,7 @@
       <div class="seal">道</div>
       <div>
         <h1>道教三十六天</h1>
-        <p>3D 天界层级图 · 三界诸天 · 凌霄天庭</p>
+        <p>3D 天界层级图 · 三界诸天 · 凌霄天庭 · 幽冥地府</p>
       </div>
     </header>
     <nav class="layers" id="layerNav" aria-label="天界层级"></nav>
@@ -238,7 +236,7 @@
     <div class="panel-head">
       <div class="eyebrow" id="panelEyebrow">天界总览</div>
       <h2 id="panelTitle">道教三十六天</h2>
-      <p id="panelSubtitle">大罗 · 四梵 · 三界 · 天庭 · 三界下辖属地</p>
+      <p id="panelSubtitle">大罗 · 四梵 · 三界 · 天庭 · 三界属地 · 幽冥地府</p>
     </div>
     <div class="panel-body" id="panelBody"></div>
   </aside>
