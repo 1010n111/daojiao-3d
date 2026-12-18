@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /* ============================================================
    数据
@@ -197,7 +198,7 @@ const dom = {
 let scene, camera, renderer, controls, labelRenderer;
 let softTex;
 let cloudTex;
-let roofTex, windowTex, doorTex, petalTex;
+let roofTex, windowTex, doorTex, petalTex, stoneTex, wallTex;
 let M = {};
 const basicMats = new Map();
 const doorMatCache = new Map();
@@ -351,6 +352,75 @@ function makePetalTexture() {
   return tex;
 }
 
+function makeStoneTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * 128, y = Math.random() * 128, r = 8 + Math.random() * 22;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(135,145,160,.07)');
+    g.addColorStop(1, 'rgba(135,145,160,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  ctx.strokeStyle = 'rgba(115,125,145,.2)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    let x = Math.random() * 128, y = Math.random() * 128;
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 4; k++) {
+      x += (Math.random() - .5) * 36;
+      y += (Math.random() - .5) * 36;
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(100,110,128,.22)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, 126, 126);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function makeWallTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = 'rgba(0,0,0,.12)';
+  ctx.fillRect(0, 0, 128, 7);
+  ctx.fillRect(0, 121, 128, 7);
+  ctx.strokeStyle = 'rgba(0,0,0,.16)';
+  ctx.lineWidth = 2;
+  for (const x of [31, 64, 97]) {
+    ctx.beginPath();
+    ctx.moveTo(x, 7);
+    ctx.lineTo(x, 121);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,.07)';
+  ctx.lineWidth = 1;
+  for (let y = 24; y < 121; y += 24) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(128, y);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function makeWindowTexture() {
   const c = document.createElement('canvas');
   c.width = 96;
@@ -453,7 +523,7 @@ function makeMaterials() {
   const std = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: .55, metalness: .15, ...opts });
   const roofOpts = (color, opts = {}) => ({ color, roughness: .36, metalness: .55, map: roofTex, side: THREE.DoubleSide, ...opts });
   M = {
-    marble: std(0xe9e1cf, { roughness: .62, metalness: .06 }),
+    marble: std(0xe9e1cf, { roughness: .62, metalness: .06, map: stoneTex }),
     marbleDim: std(0xb9b1a2, { roughness: .7 }),
     gold: std(0xd7aa52, { roughness: .3, metalness: .85, emissive: 0x51350a, emissiveIntensity: .5 }),
     goldBright: std(0xffe6a8, { roughness: .25, metalness: .6, emissive: 0xb2771a, emissiveIntensity: 1.25 }),
@@ -467,7 +537,7 @@ function makeMaterials() {
     blueRoof: std(0x3f6fae, roofOpts(0x3f6fae, { emissive: 0x0b1c3a, emissiveIntensity: .55 })),
     tealRoof: std(0x2f7f8e, roofOpts(0x2f7f8e, { emissive: 0x08262e, emissiveIntensity: .55 })),
     lightRoof: std(0xcfeaff, roofOpts(0xcfeaff, { roughness: .25, metalness: .25, emissive: 0x6bb7e0, emissiveIntensity: .95, transparent: true, opacity: .82 })),
-    redWall: std(0x8f2f27, { roughness: .56, metalness: .06 }),
+    redWall: std(0x9e352c, { roughness: .56, metalness: .06, map: wallTex }),
     darkRed: std(0x5c1f1a, { roughness: .6, metalness: .06 }),
     redColumn: std(0xa7382c, { roughness: .42, metalness: .12, emissive: 0x240705, emissiveIntensity: .3 }),
     darkWall: std(0x1b2030, { roughness: .72, metalness: .08 }),
@@ -481,7 +551,8 @@ function makeMaterials() {
     mountainDark: std(0x2a3440, { roughness: .95, flatShading: true }),
     water: new THREE.MeshBasicMaterial({ color: 0x2b7f9e, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }),
     window: new THREE.MeshBasicMaterial({ map: windowTex }),
-    door: new THREE.MeshBasicMaterial({ map: doorTex })
+    door: new THREE.MeshBasicMaterial({ map: doorTex }),
+    shadow: new THREE.MeshBasicMaterial({ map: softTex, color: 0x000000, transparent: true, opacity: .34, depthWrite: false })
   };
 }
 
@@ -580,42 +651,164 @@ function makeHipRoofGeometry(hw, hd, h, ridgeRatio = .45, seg = 5) {
   return geo;
 }
 
+let BRACKET_GEO = null;
+function getBracketGeo() {
+  if (!BRACKET_GEO) {
+    const block = new THREE.BoxGeometry(.2, .14, .2); block.translate(0, .07, 0);
+    const cap = new THREE.BoxGeometry(.27, .055, .27); cap.translate(0, .2, 0);
+    const armX = new THREE.BoxGeometry(.56, .07, .12); armX.translate(0, .15, 0);
+    const armZ = new THREE.BoxGeometry(.12, .07, .44); armZ.translate(0, .155, 0);
+    BRACKET_GEO = {
+      base: mergeGeometries([block, cap]),
+      arms: mergeGeometries([armX, armZ])
+    };
+  }
+  return BRACKET_GEO;
+}
+
+function addBrackets(parent, { xHalf, zFront, zHalf = 0, xSide = 0, topY, frontCount = 4, sideCount = 0, scale = 1 } = {}) {
+  const positions = [];
+  for (let i = 0; i < frontCount; i++) {
+    const x = frontCount === 1 ? 0 : -xHalf + i * (2 * xHalf / (frontCount - 1));
+    positions.push([x, zFront, 0], [x, -zFront, Math.PI]);
+  }
+  for (let i = 0; i < sideCount; i++) {
+    const z = sideCount === 1 ? 0 : -zHalf + i * (2 * zHalf / (sideCount - 1));
+    positions.push([xSide, z, Math.PI / 2], [-xSide, z, -Math.PI / 2]);
+  }
+  if (!positions.length) return;
+  const geo = getBracketGeo();
+  const baseInst = new THREE.InstancedMesh(geo.base, M.tealRoof, positions.length);
+  const armInst = new THREE.InstancedMesh(geo.arms, M.goldBright, positions.length);
+  const dummy = new THREE.Object3D();
+  positions.forEach(([x, z, ry], i) => {
+    dummy.position.set(x, topY - .228 * scale, z);
+    dummy.rotation.set(0, ry, 0);
+    dummy.scale.setScalar(scale);
+    dummy.updateMatrix();
+    baseInst.setMatrixAt(i, dummy.matrix);
+    armInst.setMatrixAt(i, dummy.matrix);
+  });
+  baseInst.instanceMatrix.needsUpdate = true;
+  armInst.instanceMatrix.needsUpdate = true;
+  parent.add(baseInst);
+  parent.add(armInst);
+}
+
+function addBalustrade(parent, { halfW, halfD, y, gap = 0, postH = .24, postT = .04, railT = .045, detailed = false } = {}) {
+  const buildRails = (railY, thick) => {
+    const geos = [];
+    const runX = (x1, x2, z) => {
+      const len = x2 - x1;
+      if (len <= .02) return;
+      const b = new THREE.BoxGeometry(len, thick, thick);
+      b.translate((x1 + x2) / 2, railY, z);
+      geos.push(b);
+    };
+    const runZ = (z1, z2, x) => {
+      const len = z2 - z1;
+      if (len <= .02) return;
+      const b = new THREE.BoxGeometry(thick, thick, len);
+      b.translate(x, railY, (z1 + z2) / 2);
+      geos.push(b);
+    };
+    runZ(-halfD, halfD, -halfW);
+    runZ(-halfD, halfD, halfW);
+    runX(-halfW, halfW, -halfD);
+    if (gap > 0) {
+      runX(-halfW, -gap, halfD);
+      runX(gap, halfW, halfD);
+    } else {
+      runX(-halfW, halfW, halfD);
+    }
+    return geos.length ? new THREE.Mesh(mergeGeometries(geos), M.gold) : null;
+  };
+
+  const topRail = buildRails(y + postH, railT);
+  if (topRail) parent.add(topRail);
+  if (detailed) {
+    const lowRail = buildRails(y + postH * .55, railT * .72);
+    if (lowRail) parent.add(lowRail);
+  }
+
+  const posts = [];
+  const zPosts = detailed ? 4 : 3;
+  for (let i = 0; i < zPosts; i++) {
+    const z = zPosts === 1 ? 0 : -halfD + i * (2 * halfD / (zPosts - 1));
+    posts.push([-halfW, z], [halfW, z]);
+  }
+  const xPosts = detailed ? 6 : 4;
+  for (let i = 0; i < xPosts; i++) {
+    const x = xPosts === 1 ? 0 : -halfW + i * (2 * halfW / (xPosts - 1));
+    posts.push([x, -halfD]);
+    if (gap > 0) {
+      if (x <= -gap - .01 || x >= gap + .01) posts.push([x, halfD]);
+    } else {
+      posts.push([x, halfD]);
+    }
+  }
+  if (gap > 0) posts.push([-gap, halfD], [gap, halfD]);
+
+  const postGeo = new THREE.BoxGeometry(postT, postH + .03, postT);
+  const inst = new THREE.InstancedMesh(postGeo, M.gold, posts.length);
+  const dummy = new THREE.Object3D();
+  posts.forEach(([x, z], i) => {
+    dummy.position.set(x, y + (postH + .03) / 2, z);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+  });
+  inst.instanceMatrix.needsUpdate = true;
+  parent.add(inst);
+}
+
 function createRoof({ hw, hd, h, mat, ridgeRatio = .45, detailed = false, seg = 5 }) {
   const g = new THREE.Group();
   g.add(new THREE.Mesh(makeHipRoofGeometry(hw, hd, h, ridgeRatio, seg), mat));
 
-  if (detailed) {
-    const t = .07;
-    g.add(mesh(new THREE.BoxGeometry(hw * 2 + .12, .07, .07), M.gold, 0, .02, hd));
-    g.add(mesh(new THREE.BoxGeometry(hw * 2 + .12, .07, .07), M.gold, 0, .02, -hd));
-    g.add(mesh(new THREE.BoxGeometry(.07, .07, hd * 2 + .12), M.gold, -hw, .02, 0));
-    g.add(mesh(new THREE.BoxGeometry(.07, .07, hd * 2 + .12), M.gold, hw, .02, 0));
+  // 檐底木望板
+  const soffit = mesh(new THREE.BoxGeometry(hw * 1.72, .035, hd * 1.72), M.darkRed, 0, -.022, 0);
+  soffit.raycast = () => {};
+  g.add(soffit);
 
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const curve = new THREE.QuadraticBezierCurve3(
-          new THREE.Vector3(sx * hw, .02, sz * hd),
-          new THREE.Vector3(sx * (hw + .1), .02, sz * (hd + .1)),
-          new THREE.Vector3(sx * (hw + .34), .32, sz * (hd + .34))
-        );
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 7, .035, 5, false), M.gold));
-      }
-    }
+  // 檐口金边 + 四角起翘飞檐（合并为一个网格）
+  const goldGeos = [];
+  const t = detailed ? .085 : .06;
+  let b = new THREE.BoxGeometry(hw * 2 + .18, t, t); b.translate(0, .02, hd); goldGeos.push(b);
+  b = new THREE.BoxGeometry(hw * 2 + .18, t, t); b.translate(0, .02, -hd); goldGeos.push(b);
+  b = new THREE.BoxGeometry(t, t, hd * 2 + .18); b.translate(hw, .02, 0); goldGeos.push(b);
+  b = new THREE.BoxGeometry(t, t, hd * 2 + .18); b.translate(-hw, .02, 0); goldGeos.push(b);
 
-    g.add(mesh(new THREE.BoxGeometry(hw * ridgeRatio * 2 + .16, .13, .13), M.goldBright, 0, h + .03, 0));
-    for (const sx of [-1, 1]) {
-      const rx = sx * (hw * ridgeRatio + .02);
+  const hornS = detailed ? 1.15 : .88;
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
       const curve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(rx, h + .04, 0),
-        new THREE.Vector3(rx + sx * .22, h + .1, 0),
-        new THREE.Vector3(rx + sx * .3, h + .36, 0)
+        new THREE.Vector3(sx * hw, .02, sz * hd),
+        new THREE.Vector3(sx * (hw + .12 * hornS), .02, sz * (hd + .12 * hornS)),
+        new THREE.Vector3(sx * (hw + .5 * hornS), .46 * hornS, sz * (hd + .5 * hornS))
       );
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, .045, 5, false), M.goldBright));
-      g.add(mesh(new THREE.SphereGeometry(.07, 8, 8), M.goldBright, rx + sx * .3, h + .38, 0));
+      goldGeos.push(new THREE.TubeGeometry(curve, detailed ? 8 : 6, detailed ? .056 : .04, 6, false));
     }
-  } else {
-    g.add(mesh(new THREE.BoxGeometry(hw * ridgeRatio * 2 + .1, .1, .1), M.gold, 0, h + .02, 0));
   }
+  g.add(new THREE.Mesh(mergeGeometries(goldGeos), M.gold));
+
+  // 屋脊与脊端吻兽（合并）
+  const brightGeos = [];
+  const ridgeW = hw * ridgeRatio * 2 + (detailed ? .24 : .14);
+  b = new THREE.BoxGeometry(ridgeW, detailed ? .16 : .12, detailed ? .16 : .12);
+  b.translate(0, h + .04, 0);
+  brightGeos.push(b);
+  for (const sx of [-1, 1]) {
+    const rx = sx * (hw * ridgeRatio + .02);
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(rx, h + .08, 0),
+      new THREE.Vector3(rx + sx * .18, h + .14, 0),
+      new THREE.Vector3(rx + sx * .3, h + .38, 0)
+    );
+    brightGeos.push(new THREE.TubeGeometry(curve, 6, detailed ? .052 : .032, 6, false));
+  }
+  g.add(new THREE.Mesh(mergeGeometries(brightGeos), M.goldBright));
   return g;
 }
 
@@ -624,79 +817,131 @@ function createPavilion({
   baseMat = M.marble, detailed = false, tiers = 1, doorColor = 0xffc36b, columnMat = M.gold, plaque = null, palaceName = null
 } = {}) {
   const g = new THREE.Group();
-  g.add(mesh(new THREE.BoxGeometry(w * 1.35, .14, w * 1.05), baseMat, 0, .07, 0));
-  if (detailed) {
-    g.add(mesh(new THREE.BoxGeometry(w * 1.37, .025, w * 1.07), M.gold, 0, .145, 0));
+  const baseTop = .22;
+
+  // 接触阴影
+  const shadow = mesh(new THREE.PlaneGeometry(w * 2.35, w * 1.85), M.shadow, 0, .006, w * .04);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.raycast = () => {};
+  g.add(shadow);
+
+  // 双层汉白玉台基 + 踏跺台阶
+  const baseGeos = [];
+  let b = new THREE.BoxGeometry(w * 1.62, .12, w * 1.32); b.translate(0, .06, 0); baseGeos.push(b);
+  b = new THREE.BoxGeometry(w * 1.36, .10, w * 1.08); b.translate(0, .17, 0); baseGeos.push(b);
+  const stepCount = detailed ? 4 : 3;
+  const stepH = (baseTop - .02) / stepCount;
+  const stepW = w * .42;
+  const stepD = w * .12;
+  for (let i = 0; i < stepCount; i++) {
+    b = new THREE.BoxGeometry(stepW, stepH, stepD);
+    b.translate(0, baseTop - .02 - stepH * (i + .5), w * .54 + stepD * (i + .5));
+    baseGeos.push(b);
   }
-  let y = .14;
+  g.add(new THREE.Mesh(mergeGeometries(baseGeos), baseMat));
+
+  // 台基栏杆（栏板、望柱）
+  addBalustrade(g, {
+    halfW: w * .68, halfD: w * .54, y: baseTop, gap: w * .24,
+    postH: Math.max(.17, w * (detailed ? .15 : .12)),
+    postT: Math.max(.032, w * .026),
+    railT: Math.max(.038, w * .03),
+    detailed
+  });
+
+  let y = baseTop;
   let bw = w, bh = h, rh = roofH;
+  const goldGeos = [];
 
   for (let tier = 0; tier < tiers; tier++) {
     g.add(mesh(new THREE.BoxGeometry(bw, bh, bw * .78), bodyMat, 0, y + bh / 2, 0));
-    if (detailed) {
-      g.add(mesh(new THREE.BoxGeometry(bw * 1.02, .07, bw * .8), M.gold, 0, y + bh - .035, 0));
-    }
 
-    const colGeo = new THREE.CylinderGeometry(bw * .04, bw * .045, bh, 6);
-    const zFront = bw * .39;
-    const xOff = bw * .43;
-    const cols = detailed
-      ? [[-xOff, zFront], [xOff, zFront], [-xOff, -zFront], [xOff, -zFront]]
-      : [[-xOff, zFront], [xOff, zFront]];
-    for (const [cx, cz] of cols) {
-      g.add(mesh(colGeo, columnMat, cx, y + bh / 2, cz));
-    }
+    // 殿身上下金线
+    b = new THREE.BoxGeometry(bw * 1.015, .06, bw * .795); b.translate(0, y + bh - .03, 0); goldGeos.push(b);
+    b = new THREE.BoxGeometry(bw * 1.015, .04, bw * .795); b.translate(0, y + .02, 0); goldGeos.push(b);
+
+    // 檐柱（实例化）
+    const colGeo = new THREE.CylinderGeometry(bw * .041, bw * .046, bh, 8);
+    const colInst = new THREE.InstancedMesh(colGeo, columnMat || M.gold, 4);
+    const cd = new THREE.Object3D();
+    const xOff = bw * .44, zFrontCol = bw * .39;
+    [[-xOff, zFrontCol], [xOff, zFrontCol], [-xOff, -zFrontCol], [xOff, -zFrontCol]].forEach(([cx, cz], i) => {
+      cd.position.set(cx, y + bh / 2, cz);
+      cd.updateMatrix();
+      colInst.setMatrixAt(i, cd.matrix);
+    });
+    colInst.instanceMatrix.needsUpdate = true;
+    g.add(colInst);
+
+    // 门窗与窗框
+    const winGeos = [];
+    const frontZ = bw * .39 + .012;
+    const winH = Math.min(bw * .30, bh * .4);
+    const winW = winH * 2 / 3;
+    const winY = y + bh * .58;
 
     if (tier === 0) {
-      const frontZ = bw * .39 + .012;
       const doorH = Math.min(bw * .42, bh * .66);
       const doorW = doorH * 2 / 3;
-      g.add(mesh(new THREE.PlaneGeometry(doorW, doorH), doorMaterial(doorColor), 0, y + bh * .08 + doorH / 2, frontZ));
+      const doorBase = y + bh * .08;
+      g.add(mesh(new THREE.PlaneGeometry(doorW, doorH), doorMaterial(doorColor), 0, doorBase + doorH / 2, frontZ));
 
-      const winH = Math.min(bw * .30, bh * .4);
-      const winW = winH * 2 / 3;
-      for (const sx of [-1, 1]) {
-        g.add(mesh(new THREE.PlaneGeometry(winW, winH), M.window, sx * bw * .30, y + bh * .56, frontZ));
-      }
-      if (detailed) {
-        for (const sx of [-1, 1]) {
-          const wMesh = mesh(new THREE.PlaneGeometry(winW, winH), M.window, sx * (bw / 2 + .012), y + bh * .55, 0);
-          wMesh.rotation.y = sx * Math.PI / 2;
-          g.add(wMesh);
-        }
-      }
+      // 门框：上楣、左右门柱、门槛
+      b = new THREE.BoxGeometry(doorW + .16, .06, .06); b.translate(0, doorBase + doorH + .03, frontZ + .02); goldGeos.push(b);
+      b = new THREE.BoxGeometry(.055, doorH + .06, .06); b.translate(-(doorW / 2 + .04), doorBase + doorH / 2, frontZ + .02); goldGeos.push(b);
+      b = new THREE.BoxGeometry(.055, doorH + .06, .06); b.translate(doorW / 2 + .04, doorBase + doorH / 2, frontZ + .02); goldGeos.push(b);
+      b = new THREE.BoxGeometry(doorW + .16, .045, .08); b.translate(0, doorBase - .015, frontZ + .03); goldGeos.push(b);
+
       if (plaque) {
-        const pw = Math.min(bw * .56, 2.0);
-        const ph = pw * 84 / 320;
-        g.add(mesh(new THREE.PlaneGeometry(pw, ph), plaqueMaterial(plaque), 0, y + bh - .23, frontZ + .008));
+        const pw = Math.min(bw * .56, 2.0), ph = pw * 84 / 320;
+        g.add(mesh(new THREE.PlaneGeometry(pw, ph), plaqueMaterial(plaque), 0, y + bh - .23, frontZ + .03));
       }
     }
+
+    // 正面格栅窗 + 窗框
+    for (const sx of [-1, 1]) {
+      const wx = sx * bw * .30;
+      const p = new THREE.PlaneGeometry(winW, winH);
+      p.translate(wx, winY, frontZ);
+      winGeos.push(p);
+      b = new THREE.BoxGeometry(winW + .14, .05, .05); b.translate(wx, winY + winH / 2 + .025, frontZ + .02); goldGeos.push(b);
+      b = new THREE.BoxGeometry(winW + .14, .05, .06); b.translate(wx, winY - winH / 2 - .025, frontZ + .025); goldGeos.push(b);
+      b = new THREE.BoxGeometry(.045, winH + .1, .05); b.translate(wx - winW / 2 - .0225, winY, frontZ + .02); goldGeos.push(b);
+      b = new THREE.BoxGeometry(.045, winH + .1, .05); b.translate(wx + winW / 2 + .0225, winY, frontZ + .02); goldGeos.push(b);
+    }
+    if (detailed) {
+      for (const sx of [-1, 1]) {
+        const p = new THREE.PlaneGeometry(winW, winH);
+        p.rotateY(sx * Math.PI / 2);
+        p.translate(sx * (bw / 2 + .012), y + bh * .55, 0);
+        winGeos.push(p);
+      }
+    }
+    if (winGeos.length) g.add(new THREE.Mesh(mergeGeometries(winGeos), M.window));
+
+    // 斗拱
+    const sc = Math.max(.62, bw * .62);
+    addBrackets(g, {
+      xHalf: bw * .42, zFront: bw * .39 + .045, zHalf: bw * .32, xSide: bw * .5 + .045,
+      topY: y + bh, frontCount: detailed ? 5 : 4, sideCount: detailed ? 3 : 0, scale: sc
+    });
 
     y += bh;
     const roof = createRoof({
       hw: bw * .86, hd: bw * .68, h: rh, mat: roofMat, ridgeRatio: .42,
-      detailed, seg: detailed ? 5 : 3
+      detailed, seg: detailed ? 6 : 4
     });
     roof.position.y = y;
     g.add(roof);
 
     y += rh;
     if (tier < tiers - 1) y -= rh * .32;
-    bw *= .78;
-    bh *= .82;
-    rh *= .82;
+    bw *= .78; bh *= .82; rh *= .82;
   }
 
-  if (detailed) {
-    for (let st = 0; st < 3; st++) {
-      const sd = w * .12;
-      g.add(mesh(new THREE.BoxGeometry(w * .42, .06, sd), M.marble, 0, .115 - st * .035, w * .525 + sd * (st + .5)));
-    }
-  }
+  if (goldGeos.length) g.add(new THREE.Mesh(mergeGeometries(goldGeos), M.gold));
+  g.add(mesh(new THREE.SphereGeometry(Math.max(.07, w * .055), 10, 8), M.goldBright, 0, y + .02, 0));
 
-  if (detailed || tiers > 1) {
-    g.add(mesh(new THREE.SphereGeometry(.11, 8, 8), M.goldBright, 0, y + .02, 0));
-  }
   if (plaque || palaceName) g.userData.palaceName = palaceName || plaque;
   return g;
 }
@@ -704,11 +949,26 @@ function createPavilion({
 function createGate({ scale = 1, plaque = null, roofMat = M.goldRoof, bodyMat = M.redWall, portalColor = 0xffd38a } = {}) {
   const g = new THREE.Group();
 
-  g.add(mesh(new THREE.BoxGeometry(4.8, .32, 2.0), M.marble, 0, .16, 0));
-  for (let i = 0; i < 3; i++) {
-    g.add(mesh(new THREE.BoxGeometry(2.5 - i * .15, .12, .34), M.marble, 0, .27 - i * .1, 1.2 + i * .3));
-  }
+  // 接触阴影
+  const shadow = mesh(new THREE.PlaneGeometry(6.4, 3.2), M.shadow, 0, .006, 0);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.raycast = () => {};
+  g.add(shadow);
 
+  // 台基与台阶合并
+  const baseGeos = [];
+  let b = new THREE.BoxGeometry(4.8, .32, 2.0); b.translate(0, .16, 0); baseGeos.push(b);
+  for (let i = 0; i < 3; i++) {
+    b = new THREE.BoxGeometry(2.5 - i * .15, .12, .34);
+    b.translate(0, .27 - i * .1, 1.2 + i * .3);
+    baseGeos.push(b);
+  }
+  g.add(new THREE.Mesh(mergeGeometries(baseGeos), M.marble));
+
+  // 台基栏杆
+  addBalustrade(g, { halfW: 2.35, halfD: .95, y: .32, gap: .95, postH: .28, postT: .05, railT: .055, detailed: true });
+
+  // 檐柱
   const colGeo = new THREE.CylinderGeometry(.14, .16, 2.4, 8);
   for (const x of [-1.75, -1.0, 1.0, 1.75]) {
     for (const z of [-.48, .48]) {
@@ -716,6 +976,7 @@ function createGate({ scale = 1, plaque = null, roofMat = M.goldRoof, bodyMat = 
     }
   }
 
+  // 两侧墙、窗
   for (const sx of [-1, 1]) {
     g.add(mesh(new THREE.BoxGeometry(.55, 2.1, .38), bodyMat, sx * 1.4, 1.37, 0));
     g.add(mesh(new THREE.PlaneGeometry(.27, .41), M.window, sx * 1.4, 1.58, .195));
@@ -723,6 +984,14 @@ function createGate({ scale = 1, plaque = null, roofMat = M.goldRoof, bodyMat = 
   g.add(mesh(new THREE.BoxGeometry(4.2, .28, .55), M.gold, 0, 2.78, 0));
   g.add(mesh(new THREE.BoxGeometry(4.0, .16, .8), bodyMat, 0, 2.98, 0));
 
+  // 门洞金框
+  const frameGeos = [];
+  b = new THREE.BoxGeometry(2.0, .12, .12); b.translate(0, 2.68, .12); frameGeos.push(b);
+  b = new THREE.BoxGeometry(.12, 2.44, .12); b.translate(-.94, 1.45, .12); frameGeos.push(b);
+  b = new THREE.BoxGeometry(.12, 2.44, .12); b.translate(.94, 1.45, .12); frameGeos.push(b);
+  g.add(new THREE.Mesh(mergeGeometries(frameGeos), M.gold));
+
+  // 门洞光幕
   const portalMat = new THREE.MeshBasicMaterial({
     color: portalColor, transparent: true, opacity: .38, side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending, depthWrite: false
@@ -730,18 +999,30 @@ function createGate({ scale = 1, plaque = null, roofMat = M.goldRoof, bodyMat = 
   const portal = mesh(new THREE.PlaneGeometry(1.7, 2.3), portalMat, 0, 1.42, .04);
   portal.raycast = () => {};
   g.add(portal);
-
   const glow = glowSprite(portalColor, 3.8, 3.2, .42);
   glow.position.set(0, 1.45, .2);
   g.add(glow);
 
-  const roof = createRoof({ hw: 2.55, hd: 1.25, h: 1.05, mat: roofMat, ridgeRatio: .55, detailed: true, seg: 5 });
-  roof.position.y = 3.06;
-  g.add(roof);
-  g.add(mesh(new THREE.SphereGeometry(.13, 8, 8), M.goldBright, 0, 4.2, 0));
+  // 下檐斗拱 + 屋顶
+  addBrackets(g, { xHalf: 1.95, zFront: .56, zHalf: .36, xSide: 1.78, topY: 3.06, frontCount: 7, sideCount: 2, scale: .9 });
+  const lowerRoof = createRoof({ hw: 2.55, hd: 1.25, h: 1.05, mat: roofMat, ridgeRatio: .55, detailed: true, seg: 5 });
+  lowerRoof.position.y = 3.06;
+  g.add(lowerRoof);
+
+  // 上层楼身（重檐）
+  g.add(mesh(new THREE.BoxGeometry(2.3, .55, .9), bodyMat, 0, 4.06, 0));
+  g.add(mesh(new THREE.BoxGeometry(2.42, .06, 1.0), M.gold, 0, 4.335, 0));
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.PlaneGeometry(.32, .48), M.window, sx * .58, 4.06, .46));
+  }
+  addBrackets(g, { xHalf: 1.05, zFront: .5, zHalf: .2, xSide: .95, topY: 4.39, frontCount: 5, sideCount: 0, scale: .6 });
+  const upperRoof = createRoof({ hw: 1.75, hd: 1.0, h: .78, mat: roofMat, ridgeRatio: .58, detailed: true, seg: 5 });
+  upperRoof.position.y = 4.39;
+  g.add(upperRoof);
+  g.add(mesh(new THREE.SphereGeometry(.14, 10, 10), M.goldBright, 0, 5.25, 0));
 
   if (plaque) {
-    g.add(mesh(new THREE.PlaneGeometry(1.3, .34), plaqueMaterial(plaque), 0, 2.9, .7));
+    g.add(mesh(new THREE.PlaneGeometry(1.3, .34), plaqueMaterial(plaque), 0, 2.89, .7));
   }
 
   for (const sx of [-1, 1]) {
@@ -786,6 +1067,14 @@ function createCorridor(len = 3.2) {
   const roof = createRoof({
     hw: len / 2 + .36, hd: .74, h: .55, mat: M.goldRoof, ridgeRatio: .8, detailed: true, seg: 4
   });
+  addBrackets(g, {
+    xHalf: len / 2 - .1, zFront: .34, zHalf: .22, xSide: len / 2 - .04, topY: .95,
+    frontCount: 5, sideCount: 2, scale: .55
+  });
+  const corridorShadow = mesh(new THREE.PlaneGeometry(len + 1.2, 2.0), M.shadow, 0, .008, 0);
+  corridorShadow.rotation.x = -Math.PI / 2;
+  corridorShadow.raycast = () => {};
+  g.add(corridorShadow);
   roof.position.y = .95;
   g.add(roof);
   g.userData.palaceName = '朝廊';
@@ -810,6 +1099,18 @@ function createGrandHall() {
     rail.rotation.x = -0.48;
     g.add(rail);
   }
+
+  // 第一层台基栏杆
+  addBalustrade(g, {
+    halfW: 5.6, halfD: 4.05, y: .45, gap: 2.0,
+    postH: .3, postT: .055, railT: .06, detailed: true
+  });
+
+  // 檐下木望板（殿身下投影）
+  const hallShadow = mesh(new THREE.PlaneGeometry(13.5, 10.2), M.shadow, 0, .008, .1);
+  hallShadow.rotation.x = -Math.PI / 2;
+  hallShadow.raycast = () => {};
+  g.add(hallShadow);
 
   // 第二层台基栏杆
   const postGeo = new THREE.CylinderGeometry(.045, .055, .42, 6);
@@ -848,6 +1149,25 @@ function createGrandHall() {
   for (const sx of [-1, 1]) {
     g.add(mesh(new THREE.PlaneGeometry(.68, 1.02), M.window, sx * 3.02, bodyY + 1.62, 2.415));
   }
+
+  // 门窗金框
+  const frameGeos = [];
+  const addDoorFrame = (x) => {
+    const z = 2.445;
+    let f = new THREE.BoxGeometry(1.16, .065, .06); f.translate(x, bodyY + 1.755, z); frameGeos.push(f);
+    f = new THREE.BoxGeometry(.06, 1.66, .06); f.translate(x - .545, bodyY + .92, z); frameGeos.push(f);
+    f = new THREE.BoxGeometry(.06, 1.66, .06); f.translate(x + .545, bodyY + .92, z); frameGeos.push(f);
+    f = new THREE.BoxGeometry(1.16, .05, .08); f.translate(x, bodyY + .105, z + .01); frameGeos.push(f);
+  };
+  for (const x of [-1.9, 0, 1.9]) addDoorFrame(x);
+  for (const sx of [-1, 1]) {
+    const cx = sx * 3.02, cy = bodyY + 1.62, z = 2.445;
+    let f = new THREE.BoxGeometry(.82, .05, .055); f.translate(cx, cy + .535, z); frameGeos.push(f);
+    f = new THREE.BoxGeometry(.82, .05, .06); f.translate(cx, cy - .535, z + .005); frameGeos.push(f);
+    f = new THREE.BoxGeometry(.05, 1.12, .055); f.translate(cx - .365, cy, z); frameGeos.push(f);
+    f = new THREE.BoxGeometry(.05, 1.12, .06); f.translate(cx + .365, cy, z + .005); frameGeos.push(f);
+  }
+  g.add(new THREE.Mesh(mergeGeometries(frameGeos), M.gold));
   // 侧面窗
   for (const sx of [-1, 1]) {
     for (const z of [-1.2, 1.2]) {
@@ -867,28 +1187,11 @@ function createGrandHall() {
     }
   }
 
-  // 斗拱带
-  const dgMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.18, .16, .2), M.gold, 40);
-  const dgDummy = new THREE.Object3D();
-  let dgi = 0;
-  for (let i = 0; i < 12; i++) {
-    const x = -3.6 + i * (7.2 / 11);
-    for (const z of [-2.62, 2.62]) {
-      dgDummy.position.set(x, bodyY + 2.98, z);
-      dgDummy.updateMatrix();
-      dgMesh.setMatrixAt(dgi++, dgDummy.matrix);
-    }
-  }
-  for (let i = 0; i < 8; i++) {
-    const z = -1.8 + i * (3.6 / 7);
-    for (const x of [-3.86, 3.86]) {
-      dgDummy.position.set(x, bodyY + 2.98, z);
-      dgDummy.updateMatrix();
-      dgMesh.setMatrixAt(dgi++, dgDummy.matrix);
-    }
-  }
-  dgMesh.instanceMatrix.needsUpdate = true;
-  g.add(dgMesh);
+  // 下檐斗拱
+  addBrackets(g, {
+    xHalf: 3.65, zFront: 2.6, zHalf: 1.95, xSide: 3.86, topY: bodyY + 3.0,
+    frontCount: 11, sideCount: 6, scale: 1.0
+  });
 
   const lowerRoof = createRoof({
     hw: 5.25, hd: 3.55, h: 1.55, mat: M.goldRoof, ridgeRatio: .55, detailed: true, seg: 6
@@ -901,6 +1204,12 @@ function createGrandHall() {
   for (const x of [-1.3, 0, 1.3]) {
     g.add(mesh(new THREE.PlaneGeometry(.36, .54), M.window, x, bodyY + 4.95, 1.46));
   }
+
+  // 上檐斗拱
+  addBrackets(g, {
+    xHalf: 2.15, zFront: 1.47, zHalf: 1.1, xSide: 2.36, topY: bodyY + 5.58,
+    frontCount: 7, sideCount: 4, scale: .65
+  });
 
   const upperRoof = createRoof({
     hw: 3.8, hd: 2.55, h: 1.55, mat: M.goldRoof, ridgeRatio: .55, detailed: true, seg: 6
@@ -931,11 +1240,19 @@ function createPeachTree(scale = 1, color = 0xf0a6b5) {
 
 function createHouse(scale = 1) {
   const g = new THREE.Group();
+  const sh = mesh(new THREE.PlaneGeometry(1.7, 1.3), M.shadow, 0, .008, 0);
+  sh.rotation.x = -Math.PI / 2;
+  sh.raycast = () => {};
+  g.add(sh);
   g.add(mesh(new THREE.BoxGeometry(1.1, .55, .8), M.marble, 0, .28, 0));
+  g.add(mesh(new THREE.BoxGeometry(1.18, .06, .88), M.gold, 0, .52, 0));
   const roof = createRoof({ hw: .75, hd: .56, h: .38, mat: M.jadeRoof, ridgeRatio: .45, detailed: false, seg: 3 });
   roof.position.y = .55;
   g.add(roof);
   g.add(mesh(new THREE.PlaneGeometry(.22, .33), doorMaterial(0xffc36b), 0, .28, .41));
+  for (const sx of [-1, 1]) {
+    g.add(mesh(new THREE.PlaneGeometry(.18, .22), M.window, sx * .37, .33, .412));
+  }
   g.scale.setScalar(scale);
   return g;
 }
@@ -1680,7 +1997,7 @@ function buildTianting() {
   officeRing.raycast = () => {};
   g.add(officeRing);
   for (const m of ministries) {
-    const office = createMinistry(m.name, m);
+    const office = createMinistry(m.name, { ...m, detailed: true });
     office.position.set(Math.sin(m.a) * officeRingR, -.6, Math.cos(m.a) * officeRingR);
     office.rotation.y = m.a;
     g.add(office);
@@ -2259,6 +2576,8 @@ function initScene() {
   roofTex = makeRoofTileTexture();
   windowTex = makeWindowTexture();
   doorTex = makeDoorTexture();
+  stoneTex = makeStoneTexture();
+  wallTex = makeWallTexture();
   makeMaterials();
 
   // 五层
